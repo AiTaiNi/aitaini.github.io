@@ -9,6 +9,7 @@
      #countdowns                            events marked "show countdown" that are at most CD_DAYS away
      #evAll                                 every event, soonest first
      #expJson ...                             backup import/export (dashboard settings)
+   Birthdays and renewals (personal/dates/, keys `birthdays` and `renewals`) show on the calendar and in the countdowns too, but they're read from their own keys at render time and never stored as events (see "Linked dates").
    window.Tasks gives a read-only summary (today's progress, upcoming countdowns) for overview pages, plus syncEvents for pages that keep their own events on the calendar (personal/expenses: yearly payments) and syncTask/dropTask for pages that keep their own daily tasks (personal/learning/indonesian). */
 (function () {
     var KEY = 'daily-tasks-v1';
@@ -182,8 +183,100 @@
         return -1;
     }
 
+    /* MARK: Linked dates
+       Birthdays and renewals are kept on personal/dates/ under their own keys. Here they become read-only events that show on the calendar and in the countdowns like an event with ⏱ on, from `lead` days before (CD_DAYS unless a renewal asks for more). They're never written into state.events, so nothing has to be kept in step and nothing can be doubled; they're only edited on that page.
+         renewals   [{ id, name, expires: 'YYYY-MM-DD' or '', every: years, lead: days, lapse: true = stop reminding once expired, note }]
+         birthdays  [{ id, name, md: 'MM-DD', year (optional), note }] */
+    var REN = 'renewals', BDAY = 'birthdays', DATES_PAGE = '/personal/dates/';
+    var linked = [];
+
+    function byId(local, remote) {
+        var ids = {};
+
+        remote.forEach(function (x) {
+            ids[x.id] = 1;
+        });
+
+        return remote.concat(local.filter(function (x) {
+            return !ids[x.id];
+        }));
+    }
+
+    function buildLinked() {
+        var r = Sync.get(REN, []), b = Sync.get(BDAY, []), out = [];
+
+        (Array.isArray(r) ? r : []).forEach(function (d) {
+            if (d && d.id && DATE.test(d.expires || '')) out.push({ id: 'ren-' + d.id, base: d.name, name: d.name + ' expires', date: d.expires, rep: 'none', icon: '⚑︎', linked: 'renewal', lead: d.lead > 0 ? d.lead : CD_DAYS, lapse: !!d.lapse });
+        });
+
+        /* An unknown year counts from 2000, a leap year, so 29 February is a valid date */
+        (Array.isArray(b) ? b : []).forEach(function (p) {
+            if (p && p.id && /^\d{2}-\d{2}$/.test(p.md || '')) out.push({ id: 'bd-' + p.id, base: p.name, name: p.name + '’s birthday', date: (p.year || 2000) + '-' + p.md, rep: 'year', icon: '♥︎', linked: 'birthday', lead: CD_DAYS, year: p.year });
+        });
+
+        linked = out;
+    }
+
+    var lm = {};
+
+    lm[REN] = byId;
+    lm[BDAY] = byId;
+    Sync.use([REN, BDAY], { merge: lm });
+
+    [REN, BDAY].forEach(function (k) {
+        Sync.on(k, function () {
+            buildLinked();
+            render();
+        });
+    });
+
+    buildLinked();
+
+    function daysTo(k) {
+        var a = todayKey.split('-').map(Number), b = k.split('-').map(Number);
+
+        return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 864e5);
+    }
+
+    /* Age on the occurrence `n` days from today, for birthdays with a year */
+    function ageAt(e, n) {
+        return e.year ? +addDays(todayKey, n).slice(0, 4) - e.year : 0;
+    }
+
+    /* Name as shown in the countdowns: "Passport expired", "Ana’s birthday (turns 30)" */
+    function cdName(e, n) {
+        if (e.linked === 'renewal') return e.base + (n < 0 ? ' expired' : ' expires');
+
+        if (e.linked === 'birthday' && e.year) return e.name + ' (turns ' + ageAt(e, n) + ')';
+
+        return e.name;
+    }
+
+    /* Everything that counts down: events with ⏱ on, at most CD_DAYS away, plus birthdays and renewals within their `lead`. A renewal that has expired stays on (negative days) until it's renewed, unless it's set to lapse. [{ e, n }], most urgent first. */
+    function countdownList() {
+        var out = [];
+
+        state.events.forEach(function (e) {
+            var n = e.countdown ? nextIn(e, CD_DAYS) : -1;
+
+            if (n >= 0) out.push({ e: e, n: n });
+        });
+
+        linked.forEach(function (e) {
+            var n = e.linked === 'renewal' ? daysTo(e.date) : nextIn(e, e.lead);
+
+            if (n > e.lead || (n < 0 && (e.linked !== 'renewal' || e.lapse))) return;
+
+            out.push({ e: e, n: n });
+        });
+
+        return out.sort(function (a, b) {
+            return a.n - b.n || a.e.name.localeCompare(b.e.name);
+        });
+    }
+
     function eventsFor(k) {
-        return state.events.filter(function (e) {
+        return state.events.concat(linked).filter(function (e) {
             return occurs(e, k);
         }).sort(function (x, y) {
             return x.name.localeCompare(y.name);
@@ -191,7 +284,16 @@
     }
 
     function evLabel(e) {
-        return (e.icon ? e.icon + ' ' : '') + e.name + (e.rep !== 'none' ? ' (' + REPS[e.rep] + ')' : '');
+        return (e.icon ? e.icon + ' ' : '') + e.name + (e.linked ? '' : e.rep !== 'none' ? ' (' + REPS[e.rep] + ')' : '');
+    }
+
+    /* Detail next to an event on a given day: its repeat, or for a birthday the age (when the year is known) */
+    function detailOn(e, k) {
+        if (e.linked === 'birthday') return e.year ? 'turns ' + (+k.slice(0, 4) - e.year) : 'birthday';
+
+        if (e.linked === 'renewal') return 'renewal';
+
+        return REPS[e.rep];
     }
 
     function removeEvent(e) {
@@ -241,6 +343,23 @@
 
         var acts = document.createElement('div');
         acts.className = 'evacts';
+
+        /* Birthdays and renewals are edited on their own page */
+        if (e.linked) {
+            var a = document.createElement('a');
+            a.href = DATES_PAGE;
+            a.textContent = 'Edit';
+            a.title = 'Kept on the Birthdays & renewals page';
+            a.setAttribute('aria-label', 'Edit ' + e.name + ' on the Birthdays & renewals page');
+            acts.appendChild(a);
+            r.appendChild(i);
+            r.appendChild(n);
+            r.appendChild(m);
+            r.appendChild(acts);
+
+            return r;
+        }
+
         acts.appendChild(cdButton(e));
 
         if ($('evAdd')) {
@@ -288,7 +407,7 @@
         box.appendChild(h);
 
         list.forEach(function (e) {
-            box.appendChild(evRow(e, REPS[e.rep]));
+            box.appendChild(evRow(e, detailOn(e, sel)));
         });
     }
 
@@ -321,15 +440,7 @@
         var box = $('countdowns');
         box.innerHTML = '';
 
-        var list = state.events.filter(function (e) {
-            return e.countdown;
-        }).map(function (e) {
-            return { e: e, n: nextIn(e, CD_DAYS) };
-        }).filter(function (x) {
-            return x.n >= 0;
-        }).sort(function (a, b) {
-            return a.n - b.n || a.e.name.localeCompare(b.e.name);
-        });
+        var list = countdownList();
 
         if (!list.length) {
             var p = document.createElement('p');
@@ -341,17 +452,22 @@
         }
 
         list.forEach(function (x) {
-            var r = document.createElement('div');
-            r.className = 'cd' + (x.n === 0 ? ' now' : '');
+            var r = document.createElement(x.e.linked ? 'a' : 'div');
+            r.className = 'cd' + (x.n === 0 ? ' now' : x.n < 0 ? ' late' : '');
+
+            if (x.e.linked) {
+                r.href = DATES_PAGE;
+                r.title = 'Open Birthdays & renewals';
+            }
 
             var num = document.createElement('b');
-            num.textContent = x.n === 0 ? 'Today' : x.n === 1 ? '1 day' : x.n + ' days';
+            num.textContent = x.n < 0 ? 'Expired' : x.n === 0 ? 'Today' : x.n === 1 ? '1 day' : x.n + ' days';
 
             var name = document.createElement('span');
-            name.textContent = (x.e.icon ? x.e.icon + ' ' : '') + x.e.name;
+            name.textContent = (x.e.icon ? x.e.icon + ' ' : '') + cdName(x.e, x.n);
 
             var d = document.createElement('em');
-            d.textContent = niceDate(addDays(todayKey, x.n));
+            d.textContent = niceDate(addDays(todayKey, x.n), x.n < 0 || x.n > 300 ? { month: 'short', day: 'numeric', year: 'numeric' } : undefined);
 
             r.appendChild(num);
             r.appendChild(name);
@@ -724,18 +840,15 @@
             return { done: doneFor(todayKey), total: tasksFor(todayKey).length, frac: fracFor(todayKey) };
         },
 
-        /* Events with the countdown on, at most CD_DAYS away: [{ name, icon, days }] soonest first */
+        /* Everything counting down (events with ⏱ on, birthdays, renewals): [{ name, icon, days, kind }], most urgent first. days < 0 is an expired renewal; kind is 'birthday', 'renewal' or '' for an event. */
         countdowns: function () {
-            return state.events.filter(function (e) {
-                return e.countdown;
-            }).map(function (e) {
-                return { name: e.name, icon: e.icon || '', days: nextIn(e, CD_DAYS) };
-            }).filter(function (x) {
-                return x.days >= 0;
-            }).sort(function (a, b) {
-                return a.days - b.days;
+            return countdownList().map(function (x) {
+                return { name: cdName(x.e, x.n), icon: x.e.icon || '', days: x.n, kind: x.e.linked || '' };
             });
         },
+
+        /* How many days ahead countdowns start, unless a renewal asks for more */
+        REMIND_DAYS: CD_DAYS,
 
         onChange: function (fn) {
             listeners.push(fn);

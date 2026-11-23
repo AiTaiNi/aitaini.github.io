@@ -23,20 +23,17 @@ Remember: page code is public; only data saved through `Sync` or Supabase tables
 - [ ] **Mood / sleep log**: one tap a day, shown as a heatmap with the calendar's colour scale.
 - [ ] **Health**: weight, workouts, medication/supplement checklist; doctor and pharmacy visits could be linked from the Health insight category.
 - [ ] **Reading / wishlist**: books, games and things to buy, with status, priority and price. A "bought" button could match it to the statement charge later.
-- [ ] **Renewals & documents**: expiry dates for ID, passport, licences, warranties and domains, with countdowns a month ahead. Pairs with the yearly payments on the Expenses page.
 - [ ] **Savings goals**: a target, a date and what's put aside each month, with the Expenses page's yearly "set aside per month" as one goal.
-- [ ] **People**: birthdays (as Calendar countdowns), gift ideas, and small notes per person (sizes, likes, last gift given).
+- [ ] **People**: gift ideas and small notes per person (sizes, likes, last gift given). Birthdays are done (see **Done**); this could grow from that page's `birthdays` key.
 - [ ] **Collection**: figures, games, art books and other things owned, with where they're kept, what they cost and a wishlist side. Game purchases are already in the Games insight category.
 - [ ] **Learning log**: courses, languages or skills with a streak counter (like the daily tasks) and notes.
 
 ## Utility
 
-- [ ] **Bookmarks / read later**: private link board with tags, usable as a start page, with an inbox for links saved from the phone.
 - [ ] **Recipes / meal plan**: weekly plan that builds a shopping list. Could compare against the Groceries & snacks insight to see what cooking at home saves over delivery.
 - [ ] **Packing & routine lists**: reusable checklists (trip, gym bag, monthly chores) that reset on each use, unlike the daily tasks.
 - [ ] **Focus timer**: a Pomodoro timer whose sessions count toward a daily-task counter.
 - [ ] **Snippets vault**: code snippets, commands and templates with tags and one-click copy.
-- [ ] **Private file drop**: scans, receipts and documents in a private Supabase Storage bucket, reachable only when signed in.
 
 ## Across all pages
 
@@ -111,6 +108,10 @@ usual RLS rule (grows over time, needs querying), **storage** = a private Storag
 - [x] **Yearly payments in the Calendar**: kept in step by the Expenses page as yearly events with a countdown. [expenses.md](expenses.md#on-the-calendar)
 - [x] **Import reminder**: on the hub, Today and Expenses when a statement should be out but isn't imported. `/assets/statements-due.js`, [expenses.md](expenses.md#import-reminder)
 - [x] **Install as an app**: `/personal/` installs from the hub (manifest, icons, network-first service worker), with shortcuts to Today, Calendar and Expenses. [private-pages.md](private-pages.md#installed-app)
+
+- [x] **Birthdays & renewals**: one page for both. Documents with an expiry date, how often they're renewed (a Renewed button moves the date on) and an optional earlier reminder; birthdays with an optional year for the age. Both show on the Calendar and in every countdown list from 2 weeks before (`Tasks.REMIND_DAYS`), read from their own keys (`renewals`, `birthdays`) at render time, never stored as Calendar events, so nothing is doubled. An expired renewal stays in the countdowns until renewed, unless set to lapse. [personal/dates/](../personal/dates/)
+- [x] **Bookmarks / read later**: link board with tags, search, pinned tiles at the top (usable as a start page) and a Read later inbox. Links shared to the installed app on Android (`share_target` in the manifest), from an iOS Shortcut or from a bookmarklet land in Read later; a link already saved is moved up instead of added twice. Key `bookmarks`; live line on the hub. [personal/bookmarks/](../personal/bookmarks/)
+- [x] **Private file drop**: drop, paste or pick files into a private Storage bucket (one folder per user), with previews, rename, download and delete through signed links. [personal/files/](../personal/files/), [file-drop.md](file-drop.md)
 
 ### Groundwork
 

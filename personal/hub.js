@@ -6,14 +6,20 @@
     $('hello').textContent = h < 12 ? 'Good morning' : h < 19 ? 'Good afternoon' : 'Good evening';
     $('date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 
+    const when = d => d < 0 ? '' : d === 0 ? ', today' : d === 1 ? ', tomorrow' : ' in ' + d + ' days';
+
     function renderTasks() {
-        const t = Tasks.today(), cds = Tasks.countdowns();
+        const t = Tasks.today(), cds = Tasks.countdowns(), dated = cds.filter(c => c.kind);
 
         $('liveToday').textContent = t.total ? t.done + ' of ' + t.total + ' tasks done' + (t.done === t.total ? ' ✓' : '') : '';
 
         $('liveCal').textContent = cds.length
-            ? 'Next: ' + (cds[0].icon ? cds[0].icon + ' ' : '') + cds[0].name + (cds[0].days === 0 ? ', today' : cds[0].days === 1 ? ', tomorrow' : ' in ' + cds[0].days + ' days') + (cds.length > 1 ? ' (+' + (cds.length - 1) + ' more)' : '')
+            ? 'Next: ' + (cds[0].icon ? cds[0].icon + ' ' : '') + cds[0].name + when(cds[0].days) + (cds.length > 1 ? ' (+' + (cds.length - 1) + ' more)' : '')
             : '';
+
+        /* Birthdays & renewals: the most urgent one (an expired renewal first) */
+        $('liveDates').textContent = dated.length ? dated[0].name + when(dated[0].days) + (dated.length > 1 ? ' (+' + (dated.length - 1) + ' more)' : '') : '';
+        $('liveDates').classList.toggle('due', dated.length > 0 && dated[0].days < 0);
     }
 
     Tasks.onChange(renderTasks);
@@ -56,6 +62,18 @@
 
     Sync.on('shopping-list', renderShop);
     renderShop(Sync.get('shopping-list'));
+
+    /* Bookmarks: how many links are waiting in Read later (personal/bookmarks/) */
+    Sync.use(['bookmarks']);
+
+    function renderBm(list) {
+        const n = Array.isArray(list) ? list.filter(b => b.later).length : 0;
+
+        $('liveBm').textContent = n ? n + ' to read' : '';
+    }
+
+    Sync.on('bookmarks', renderBm);
+    renderBm(Sync.get('bookmarks'));
 
     /* The service worker makes the pages open offline from the home screen; its scope is /personal/ */
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/personal/sw.js', { scope: '/personal/' }).catch(e => console.warn('Service worker:', e));

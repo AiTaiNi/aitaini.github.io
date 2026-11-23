@@ -249,6 +249,12 @@ label.t.done span {
   font-size: .78rem
 }
 
+/* Birthdays and renewals link to their own page instead of Edit / Remove buttons */
+.evacts a {
+  padding: 1px 7px;
+  font-size: .78rem
+}
+
 /* Countdown toggle: dim when off, filled (aria-pressed) when on */
 .evacts .cdt[aria-pressed=false] {
   color: var(--sub)
@@ -330,6 +336,21 @@ label.t.done span {
 
 .cd.now b {
   color: var(--accent)
+}
+
+/* A renewal past its expiry date */
+.cd.late b {
+  color: var(--neg)
+}
+
+/* Birthdays and renewals: the whole row opens their page */
+a.cd {
+  color: inherit;
+  text-decoration: none
+}
+
+a.cd:hover span {
+  color: var(--link)
 }
 
 .cd span {

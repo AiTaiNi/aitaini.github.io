@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Files</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/base.css">
+  <link rel="stylesheet" href="/assets/app.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
+  <script src="/assets/sync.js"></script>
+</head>
+
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Files</h1>
+      </div>
+      <nav class="tools">
+        <a href="/personal/">All pages</a>
+        <a href="/personal/dates/">Birthdays &amp; renewals</a>
+        <a href="/personal/bookmarks/">Bookmarks</a>
+      </nav>
+    </header>
+
+    <section class="card">
+      <label class="drop" id="drop">
+        <input type="file" id="pick" multiple hidden>
+        <b>Drop files here, paste, or tap to choose</b>
+        <span>Scans, receipts, documents. Private to your account, up to 50 MB each.</span>
+      </label>
+      <p class="msg" id="msg" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h2>Files <span class="count" id="count"></span></h2>
+      <input id="q" type="search" placeholder="Search by name" aria-label="Search files">
+      <ul class="files" id="list"></ul>
+      <p class="note" id="empty">Loading…</p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
