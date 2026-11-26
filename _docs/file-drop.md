@@ -13,6 +13,17 @@ A private file drop for scans, receipts and documents. Files go to a **private S
 - Deleting is permanent (the button asks for a second tap). There's no bin.
 - The page needs the network; the service worker never caches Storage requests.
 
+## Shared from other apps
+
+On Android, with the Personal app installed from Chrome, **Share → Personal** in any app (gallery, screenshot
+preview, files) uploads the files here. The service worker ([personal/sw.js](../personal/sw.js)) takes the share,
+keeps the files in the browser's `personal-share` cache and opens this page, which uploads them the same way as a
+drop. Each one is removed from the cache once uploaded (or skipped for being over 50 MB). If you're signed out or
+offline they wait there and go up on the next visit to the page.
+
+The service worker has to be running for this, which it is once the app has been opened from the hub. A share
+right after a fresh install may fail once; share again.
+
 ## One-time setup: create the bucket and its rules
 
 In Supabase: **SQL Editor → New query**, paste, **Run**. It should say *Success. No rows returned*. It's safe to

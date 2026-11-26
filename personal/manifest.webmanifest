@@ -22,8 +22,16 @@
     { "name": "Bookmarks", "url": "/personal/bookmarks/" }
   ],
   "share_target": {
-    "action": "/personal/bookmarks/",
-    "method": "GET",
-    "params": { "title": "title", "text": "text", "url": "url" }
+    "action": "/personal/share/",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        { "name": "files", "accept": ["image/*", "video/*", "audio/*", "text/*", "application/*", ".pdf", ".zip", ".docx", ".xlsx"] }
+      ]
+    }
   }
 }

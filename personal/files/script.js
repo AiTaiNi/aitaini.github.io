@@ -171,14 +171,17 @@
         inp.onblur = () => finish(true);
     }
 
+    /* Returns, per file, whether it's finished with: uploaded, or too big to ever upload. A failed upload (offline etc.) is false, so a shared file can be tried again. */
     async function upload(list) {
-        if (!db || !Sync.user) return say('Sign in first.');
-
-        if (busy) return say('Wait for the current upload to finish.');
-
         list = [...list];
 
-        if (!list.length) return;
+        const done = list.map(() => false);
+
+        if (!db || !Sync.user) return say('Sign in first.'), done;
+
+        if (busy) return say('Wait for the current upload to finish.'), done;
+
+        if (!list.length) return done;
 
         busy = true;
 
@@ -190,6 +193,7 @@
 
             if (file.size > MAX) {
                 skipped.push(file.name + ' (over 50 MB)');
+                done[i] = true;
                 continue;
             }
 
@@ -207,12 +211,47 @@
             }
 
             ok++;
+            done[i] = true;
             files = [{ name, id: 'new', created_at: new Date().toISOString(), metadata: { size: file.size, mimetype: file.type } }].concat(files);
         }
 
         busy = false;
         say((ok ? 'Uploaded ' + ok + (ok > 1 ? ' files.' : ' file.') : '') + (skipped.length ? ' Not uploaded: ' + skipped.join(', ') + '.' : ''));
         await refresh();
+
+        return done;
+    }
+
+    /* MARK: Shared from other apps
+       On Android, files shared to the installed app are posted to /personal/share/. The service worker (personal/sw.js) keeps them in the cache SHARE_CACHE, one entry per file, and opens this page. Once signed in they're uploaded like any other file, and each entry is deleted when it's done. Ones that failed (offline) stay for the next visit. */
+    const SHARE_CACHE = 'personal-share';
+
+    async function takeShared() {
+        if (!('caches' in window) || !(await caches.has(SHARE_CACHE))) return;
+
+        const c = await caches.open(SHARE_CACHE), reqs = await c.keys();
+
+        if (!reqs.length) return;
+
+        const items = await Promise.all(reqs.map(async r => {
+            const res = await c.match(r), blob = await res.blob();
+            const name = decodeURIComponent(res.headers.get('x-name') || '') || 'shared';
+
+            return { r, file: new File([blob], name, { type: blob.type || res.headers.get('content-type') || '' }) };
+        }));
+
+        const done = await upload(items.map(x => x.file));
+
+        await Promise.all(items.map((x, i) => done[i] ? c.delete(x.r) : null));
+    }
+
+    /* The share couldn't be read (rare): say so rather than failing silently */
+    const sharedFlag = new URLSearchParams(location.search).get('shared');
+
+    if (sharedFlag) {
+        history.replaceState(null, '', location.pathname);
+
+        if (sharedFlag === 'error') say('That share couldn’t be read. Try sharing it again.');
     }
 
     /* MARK: Adding files */
@@ -276,6 +315,9 @@
         if (!session || started) return;
 
         started = true;
-        setTimeout(refresh, 0);
+        setTimeout(async () => {
+            await refresh();
+            await takeShared();
+        }, 0);
     });
 })();

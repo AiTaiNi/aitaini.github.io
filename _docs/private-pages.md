@@ -66,9 +66,14 @@ page under `/personal/` opens inside it, so a new page needs nothing extra.
 
 - [personal/manifest.webmanifest](../personal/manifest.webmanifest): name, colours, icons (`personal/icons/`), and
   shortcuts to Today, Calendar and Expenses. A new page can get a shortcut there.
-  It also has a `share_target`: on Android, the installed app shows up in the share sheet, and a shared link opens
-  `/personal/bookmarks/?title=&text=&url=`, which saves it to Read later. There can only be one share target per
-  app; Android picks up a manifest change within about a day (or on reinstall). iOS has no share targets for web apps.
+  It also has a `share_target`: on Android, the installed app shows up in the share sheet. Every share is posted to
+  `/personal/share/`, which only the service worker answers (GitHub Pages can't take a POST):
+  - **files** (screenshots, PDFs…) are kept in the `personal-share` cache and the Files page opens and uploads
+    them, see [file-drop.md](file-drop.md#shared-from-other-apps);
+  - **a link or text** goes on to `/personal/bookmarks/?title=&text=&url=`, which saves it to Read later.
+
+  There can only be one share target per app; Android picks up a manifest change within about a day (or on
+  reinstall). iOS has no share targets for web apps.
 - [personal/sw.js](../personal/sw.js): the service worker, registered by `personal/hub.js` with scope `/personal/`.
   It's **network first**: the network copy is used whenever there is one, so a deploy shows up on the next load,
   and the cached copy is only used offline. Site files are fetched with `cache: 'no-cache'` (GitHub Pages sends
