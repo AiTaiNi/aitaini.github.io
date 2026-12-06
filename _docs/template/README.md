@@ -30,8 +30,10 @@ Pages share the main site's look, so a change to the hue or colours in one place
    **The site's hue is set here**, not per page.
 2. **`/assets/app.css`**: the layout and controls every tool page uses (listed below).
    - **`/assets/tasks.css` + `/assets/tasks.js`**: the daily tasks / calendar / events / countdowns feature,
-     for pages that show any of it (dashboard, calendar, today). The script only runs the parts whose elements
-     the page has (see the comment at its top), and every page shares the same data (`daily-tasks-v1`).
+     for pages that show any of it (dashboard, today). The script only runs the parts whose elements
+     the page has (see the comment at its top), and every page shares the same data (`daily-tasks-v1`). A page
+     with the calendar or the checklist gets the add form (event, birthday or renewal), daily-task list and all events as popups, opened
+     from small buttons on that card's title row.
    - **`/assets/fx.js`**: the US$ → S/ exchange rate (`FX.get()`), the same on every page; fetched at most every 12
      hours and synced (`fx-rate`). Use it instead of fetching a rate yourself.
    - **`/assets/srs.js`**: flashcards with spaced repetition (FSRS), for pages with a deck of their own. Needs three

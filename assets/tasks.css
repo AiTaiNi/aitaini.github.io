@@ -1,4 +1,4 @@
-/* Daily tasks, calendar, events and countdowns (/assets/tasks.js), shared by personal/dashboard, personal/calendar and personal/today. Load after base.css and app.css. */
+/* Daily tasks, calendar, events and countdowns (/assets/tasks.js), shared by personal/dashboard and personal/today. Load after base.css and app.css. */
 
 /* MARK: Calendar */
 .nav {
@@ -190,7 +190,8 @@ label.t.done span {
 }
 
 .trow button {
-  padding: 2px 8px
+  padding: 1px 7px;
+  font-size: .78rem
 }
 
 /* MARK: Events */
@@ -269,6 +270,7 @@ label.t.done span {
 
 .evrow label {
   flex: 1;
+  margin: 0;
   font-size: .78rem;
   color: var(--sub);
   min-width: 8em
@@ -292,7 +294,118 @@ label.t.done span {
 }
 
 .evrow label.chk input {
+  width: auto;
   margin: 0
+}
+
+/* MARK: Popups
+   Event form, daily tasks and all events, opened from the buttons under the calendar (built by tasks.js) */
+/* Card title on the left, small text buttons on the right */
+.chead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px
+}
+
+.chead h2 {
+  margin-bottom: 0
+}
+
+.calacts {
+  display: flex;
+  gap: 2px
+}
+
+/* Under the calendar, when the card has no title */
+#cal + .calacts {
+  margin-top: 10px
+}
+
+.calacts button {
+  background: none;
+  color: var(--sub);
+  padding: 1px 7px;
+  font-size: .78rem;
+  line-height: 1.4
+}
+
+.calacts button:hover {
+  background: var(--tint);
+  color: var(--link)
+}
+
+.tdlg h3 {
+  margin: 0 0 12px;
+  color: var(--title)
+}
+
+.tdlg .row {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px
+}
+
+/* Event / Birthday / Renewal switch at the top of the add popup */
+.tdlg .kinds {
+  margin-bottom: 12px
+}
+
+.tdlg .kinds button {
+  padding: .2rem .7rem;
+  font-size: .85rem
+}
+
+.tdlg [data-kind] .add + .add,
+.tdlg [data-kind] .evrow + .add {
+  margin-top: 8px
+}
+
+/* Birthday day and year: narrow */
+.evrow label.short {
+  flex: 0 0 5.5em;
+  min-width: 0
+}
+
+/* Remove (while editing) sits on the left, away from Save */
+.tdlg .row .rm {
+  margin-right: auto;
+  background: none;
+  color: var(--neg)
+}
+
+.tdlg .row .rm:hover {
+  background: var(--neg-tint)
+}
+
+/* On Today's checklist header: day title and count on the left, buttons on the right */
+.thead:has(.calacts) {
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px
+}
+
+.thead .calacts {
+  margin-left: auto
+}
+
+/* All events: wide enough that a row (icon, name, repeat and next date, buttons) stays on one line */
+#allDlg {
+  width: min(680px, 94vw)
+}
+
+#allDlg .ev span {
+  flex: 0 1 auto;
+  min-width: 0
+}
+
+@media(max-width:520px) {
+  #allDlg .ev {
+    flex-wrap: wrap
+  }
 }
 
 #evIcon {
@@ -343,13 +456,12 @@ label.t.done span {
   color: var(--neg)
 }
 
-/* Birthdays and renewals: the whole row opens their page */
-a.cd {
-  color: inherit;
-  text-decoration: none
+/* Clicking a row opens it in the edit popup */
+.cd.open {
+  cursor: pointer
 }
 
-a.cd:hover span {
+.cd.open:hover span {
   color: var(--link)
 }
 

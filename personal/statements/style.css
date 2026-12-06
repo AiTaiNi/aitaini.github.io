@@ -5,10 +5,6 @@
     margin-bottom: 12px
 }
 
-#cog[aria-expanded=true] {
-    background: var(--tint-hi)
-}
-
 .drop {
     display: grid;
     gap: 4px;

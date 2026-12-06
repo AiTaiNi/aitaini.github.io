@@ -11,7 +11,7 @@ usual RLS rule (grows over time, needs querying), **storage** = a private Storag
 
 - [ ] **Reading / wishlist**: books, games and things to buy, with status, priority and price. A "bought" button could match it to the statement charge later.
 - [ ] **Savings goals**: a target, a date and what's put aside each month, with the Expenses page's yearly "set aside per month" as one goal.
-- [ ] **People**: gift ideas and small notes per person (sizes, likes, last gift given). Birthdays are done (see **Done**); this could grow from that page's `birthdays` key.
+- [ ] **People**: gift ideas and small notes per person (sizes, likes, last gift given). Birthdays are done (see **Done**); this could grow from the `birthdays` key.
 
 ## Utility
 
@@ -49,7 +49,7 @@ Practical tools and life admin that build on the pages already there, rather tha
 
 ### Dates and reminders
 
-- [ ] **Free trials & return windows**: "trial ends", "return by" and "warranty claim by" dates on the Birthdays & renewals page, shown in the countdowns the same way (no Calendar entries). A trial about to turn into a charge is the one reminder that saves money directly. *kv*
+- [ ] **Free trials & return windows**: "trial ends", "return by" and "warranty claim by" dates as another kind in the calendar's + Add popup (like renewals), shown in the countdowns the same way (no Calendar entries). A trial about to turn into a charge is the one reminder that saves money directly. *kv*
 - [ ] **Orders & deliveries**: things ordered online with the shop, a tracking link and the expected date; a countdown until it arrives, red once it's late, and "Received" clears it. Could be filled in from a shared link. *kv*
 - [ ] **Push reminders**: the **Reminders** idea above, but arriving with the app closed: Web Push from a scheduled Supabase Edge Function that reads the same countdown data. Works on Android, and on iOS 16.4+ for the installed app. *table (push subscriptions)*
 
@@ -74,8 +74,7 @@ Practical tools and life admin that build on the pages already there, rather tha
 
 - [x] **Page hub**: index of all private pages with live status (today's progress, next countdown, latest statement, current expense cycle). [personal/](../personal/)
 - [x] **Today**: today's checklist, upcoming countdowns, and a general synced notepad. The notepad also covers the "quick notes / clipboard" idea (paste on one device, copy on another). [personal/today/](../personal/today/)
-- [x] **Calendar**: month view coloured by task completion, daily tasks (with counters), one-time and recurring events, countdowns (⏱ on an event, shown when at most 2 weeks away), list of all events, Today button. [personal/calendar/](../personal/calendar/)
-- [x] **Dashboard**: calendar and today's checklist (managed on the Calendar page), exchange rate, to-do list. [personal/dashboard/](../personal/dashboard/)
+- [x] **Dashboard**: month calendar coloured by task completion with a Today button, the selected day's checklist and events, countdowns (⏱ on an event, shown when at most 2 weeks away), exchange rate, to-do list. Events (one-time or recurring), birthdays and renewals (one + Add popup with a switch), daily tasks (with counters) and the list of everything open as popups from the calendar's title row; clicking a countdown opens it for editing. Today has the same buttons on its checklist. (Replaced the separate Calendar and Birthdays & renewals pages.) [personal/dashboard/](../personal/dashboard/)
 - [x] **Bank statements**: BCP credit/debit PDFs parsed locally (`tools/parse-statements.py`), stored in Supabase, with a filterable viewer, categories and notes. Covers the import side of the "money in two currencies" idea. [personal/statements/](../personal/statements/), [statements.md](statements.md)
 - [x] **Expenses** (was "Subscriptions"): reads the saved statements and sorts spending into bills & utilities, subscriptions and transport (DiDi), detected automatically with per-line corrections synced across devices. Forecasts the current cycle: real amounts once a statement is imported, estimates before that (fixed amounts repeat, variable bills average the last 3). Yearly payments (Namecheap, Zoho) are due 12 months after their last charge and listed with the yearly total. Also a 12-month history and a searchable "everything else" list. [personal/expenses/](../personal/expenses/), [expenses.md](expenses.md)
 - [x] **Spending insights** (on the Expenses page): the month's real spending by category (groceries, food & delivery, games, transfers…) and top merchants, US$ share and biggest charge, each against the 3 months before. Categories from the Statements page take priority over the automatic ones.
@@ -85,8 +84,8 @@ Practical tools and life admin that build on the pages already there, rather tha
 - [x] **Subscription review**: subscriptions running a year or more with their total cost, "Still using" (asks again in 6 months) or "Cancelled" (stops the forecast). [expenses.md](expenses.md#subscription-review)
 - [x] **Yearly payments in the Calendar**: kept in step by the Expenses page as yearly events with a countdown. [expenses.md](expenses.md#on-the-calendar)
 - [x] **Import reminder**: on the hub, Today and Expenses when a statement should be out but isn't imported. `/assets/statements-due.js`, [expenses.md](expenses.md#import-reminder)
-- [x] **Install as an app**: `/personal/` installs from the hub (manifest, icons, network-first service worker), with shortcuts to Today, Calendar and Expenses. [private-pages.md](private-pages.md#installed-app)
-- [x] **Birthdays & renewals**: one page for both. Documents with an expiry date, how often they're renewed (a Renewed button moves the date on) and an optional earlier reminder; birthdays with an optional year for the age. Both show on the Calendar and in every countdown list from 2 weeks before (`Tasks.REMIND_DAYS`), read from their own keys (`renewals`, `birthdays`) at render time, never stored as Calendar events, so nothing is doubled. An expired renewal stays in the countdowns until renewed, unless set to lapse. [personal/dates/](../personal/dates/)
+- [x] **Install as an app**: `/personal/` installs from the hub (manifest, icons, network-first service worker), with shortcuts to Today, Dashboard, Expenses and more. [private-pages.md](private-pages.md#installed-app)
+- [x] **Birthdays & renewals** (in the calendar's + Add popup; was its own page): documents with an expiry date, how often they're renewed (Renewed, in the edit popup, moves the date on) and an optional earlier reminder; birthdays with an optional year for the age. Both show on the calendar and in every countdown list from 2 weeks before (`Tasks.REMIND_DAYS`), read from their own keys (`renewals`, `birthdays`) at render time, never stored as calendar events, so nothing is doubled. An expired renewal stays in the countdowns until renewed, unless set to lapse. [/assets/tasks.js](../assets/tasks.js)
 - [x] **Bookmarks / read later**: link board with tags, search, pinned tiles at the top (usable as a start page) and a Read later inbox. Links shared to the installed app on Android (`share_target` in the manifest), from an iOS Shortcut or from a bookmarklet land in Read later; a link already saved is moved up instead of added twice. Key `bookmarks`; live line on the hub. [personal/bookmarks/](../personal/bookmarks/)
 - [x] **Private file drop**: drop, paste or pick files into a private Storage bucket (one folder per user), with previews, rename, download and delete through signed links. Files shared to the installed app on Android are uploaded here. [personal/files/](../personal/files/), [file-drop.md](file-drop.md)
 

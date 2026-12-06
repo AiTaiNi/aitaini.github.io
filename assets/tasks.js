@@ -1,4 +1,4 @@
-/* Daily tasks, calendar events and countdowns, shared by personal/dashboard, personal/calendar and personal/today.
+/* Daily tasks, calendar events and countdowns, shared by personal/dashboard and personal/today (and the hub's summary).
    All of them use the same synced key, so they always show the same tasks, history and events.
    Each part only runs when the page has its elements:
      #cal (+ #dows #month #prev #next #goToday)   month calendar, coloured by how much of each day was done
@@ -8,8 +8,9 @@
      #newTask #newMax #addBtn #manage       add/remove daily tasks
      #countdowns                            events marked "show countdown" that are at most CD_DAYS away
      #evAll                                 every event, soonest first
+   With #cal or #checks, the add form (event, birthday or renewal), the daily-task list and (unless the page has its own #evAll) all events are built here as popups (see "Popups").
      #expJson ...                             backup import/export (dashboard settings)
-   Birthdays and renewals (personal/dates/, keys `birthdays` and `renewals`) show on the calendar and in the countdowns too, but they're read from their own keys at render time and never stored as events (see "Linked dates").
+   Birthdays and renewals (keys `birthdays` and `renewals`, added and edited in the popup) show on the calendar and in the countdowns too, but they're read from their own keys at render time and never stored as events (see "Linked dates").
    window.Tasks gives a read-only summary (today's progress, upcoming countdowns) for overview pages, plus syncEvents for pages that keep their own events on the calendar (personal/expenses: yearly payments) and syncTask/dropTask for pages that keep their own daily tasks (personal/learning/indonesian). */
 (function () {
     var KEY = 'daily-tasks-v1';
@@ -21,6 +22,121 @@
     function $(id) {
         return document.getElementById(id);
     }
+
+    /* MARK: Popups
+       Any page with the calendar (#cal) or the checklist (#checks) gets the event form and daily-task list as popups, opened from small buttons on the card's title row, so tasks and events can be changed wherever they show. "All events" also becomes a popup on pages that don't have their own #evAll list. The popups use the same ids as the parts listed above, so the rest of this file finds them as usual. */
+    function frag(html) {
+        var t = document.createElement('template');
+        t.innerHTML = html.trim();
+
+        return t.content.firstChild;
+    }
+
+    function popup(id, html) {
+        var d = frag('<dialog class="tdlg" id="' + id + '">' + html + '</dialog>');
+
+        /* Close buttons, and a click on the dimmed backdrop */
+        d.addEventListener('click', function (e) {
+            if (e.target.hasAttribute('data-close')) return d.close();
+
+            if (e.target !== d) return;
+
+            var r = d.getBoundingClientRect();
+
+            if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+        });
+
+        document.body.appendChild(d);
+
+        return d;
+    }
+
+    function buildPopups() {
+        var at = $('cal') || $('checks'), card = at.closest('.card') || at.parentNode, h2 = card.querySelector('h2'), thead = card.querySelector('.thead');
+        var bar = frag('<div class="calacts"><button type="button" id="evNew" title="Add an event, birthday or renewal">+ Add</button><button type="button" id="taskOpen" title="Add or remove daily tasks">Tasks</button></div>');
+
+        /* On the same row as the card's title (the calendar's "Calendar", or the checklist's day title on Today); under the calendar or checklist when there's neither */
+        if (h2) {
+            var head = frag('<div class="chead"></div>');
+
+            h2.parentNode.insertBefore(head, h2);
+            head.appendChild(h2);
+            head.appendChild(bar);
+        } else if (thead) {
+            thead.appendChild(bar);
+        } else {
+            at.parentNode.insertBefore(bar, at.nextSibling);
+        }
+
+        /* One popup for all three kinds; the switch at the top picks which fields show (hidden while editing). Birthdays and renewals have no page of their own: this popup is where they're added and edited. */
+        var leads = '<option value="">Usual (' + (CD_DAYS % 7 ? CD_DAYS + ' days' : CD_DAYS / 7 + ' weeks') + ')</option><option value="30">1 month ahead</option><option value="60">2 months ahead</option><option value="90">3 months ahead</option><option value="180">6 months ahead</option>';
+        var every = '<option value="">Not set</option>' + [1, 2, 3, 4, 5, 6, 8, 10].map(function (n) {
+            return '<option value="' + n + '">' + n + (n > 1 ? ' years' : ' year') + '</option>';
+        }).join('');
+        var months = '';
+
+        for (var mo = 1; mo <= 12; mo++) months += '<option value="' + pad(mo) + '">' + new Date(2000, mo - 1, 1).toLocaleDateString(undefined, { month: 'long' }) + '</option>';
+
+        popup('evDlg',
+            '<h3 id="evTitle">Add an event</h3>' +
+            '<div class="seg kinds" id="kinds" role="group" aria-label="What to add"><button type="button" data-k="ev" aria-pressed="true">Event</button><button type="button" data-k="bd" aria-pressed="false">Birthday</button><button type="button" data-k="ren" aria-pressed="false">Renewal</button></div>' +
+            '<div data-kind="ev">' +
+            '<div class="add"><input id="evName" placeholder="Event name (deadline, shift, release…)" maxlength="60" aria-label="Event name"></div>' +
+            '<div class="evrow">' +
+            '<label>Date (or start)<input type="date" id="evDate"></label>' +
+            '<label>Repeats<select id="evRep"><option value="none">Once</option><option value="week">Every week</option><option value="month">Every month</option><option value="year">Every year</option></select></label>' +
+            '<label class="chk"><input type="checkbox" id="evCd"> Show countdown (when 2 weeks away or less)</label>' +
+            '</div>' +
+            '<div class="icons"><input id="evIcon" maxlength="2" placeholder="icon" aria-label="Icon (optional)"><span id="icons"></span></div>' +
+            '</div>' +
+            '<div data-kind="bd" hidden>' +
+            '<div class="add"><input id="abName" placeholder="Name" maxlength="60" aria-label="Name"></div>' +
+            '<div class="evrow">' +
+            '<label>Month<select id="abMonth">' + months + '</select></label>' +
+            '<label class="short">Day<input type="number" id="abDay" min="1" max="31"></label>' +
+            '<label class="short">Year<input type="number" id="abYear" min="1900" max="' + new Date().getFullYear() + '" placeholder="optional"></label>' +
+            '</div>' +
+            '<div class="add"><input id="abNote" placeholder="Note (likes, gift ideas…)" maxlength="160" aria-label="Note"></div>' +
+            '</div>' +
+            '<div data-kind="ren" hidden>' +
+            '<div class="add"><input id="arName" placeholder="Document (passport, ID, licence, domain…)" maxlength="60" aria-label="Document"></div>' +
+            '<div class="evrow">' +
+            '<label>Expires<input type="date" id="arDate"></label>' +
+            '<label>Renewed every<select id="arEvery">' + every + '</select></label>' +
+            '<label>Remind<select id="arLead">' + leads + '</select></label>' +
+            '<label class="chk"><input type="checkbox" id="arLapse"> Let it lapse: stop reminding once it has expired (warranties, trials)</label>' +
+            '</div>' +
+            '<div class="add"><input id="arNote" placeholder="Note (where to renew, what to bring…)" maxlength="160" aria-label="Note"></div>' +
+            '</div>' +
+            '<div class="row"><button type="button" id="evRemove" class="rm" hidden>Remove</button><button type="button" id="arRenewed" hidden title="Move the expiry date on by how often it’s renewed (or clear it to type the new one)">Renewed</button><button type="button" id="evCancel">Cancel</button><button type="button" id="evAdd" class="pri">Add event</button></div>');
+
+        popup('taskDlg',
+            '<h3>Daily tasks</h3>' +
+            '<div class="add"><input id="newTask" placeholder="Add a daily task" maxlength="80" aria-label="New task"><input id="newMax" class="num" type="number" min="1" max="99" placeholder="×1" title="Counter (optional), e.g. 3 for a task done three times" aria-label="Counter (optional)"><button type="button" id="addBtn">Add</button></div>' +
+            '<div id="manage"></div>' +
+            '<div class="row"><button type="button" class="pri" data-close>Done</button></div>');
+
+        $('taskOpen').onclick = function () {
+            $('taskDlg').showModal();
+            $('newTask').focus();
+        };
+
+        if (!$('evAll')) {
+            bar.appendChild(frag('<button type="button" id="allOpen" title="Every event, birthday and renewal, soonest first">All</button>'));
+
+            popup('allDlg',
+                '<h3>All events</h3>' +
+                '<div id="evAll"></div>' +
+                '<p class="note">⏱ turns an event’s countdown on or off. Countdowns show once the event is 2 weeks away or less. Birthdays and renewals always count down: from 2 weeks before, or earlier when a renewal asks to.</p>' +
+                '<div class="row"><button type="button" class="pri" data-close>Close</button></div>');
+
+            $('allOpen').onclick = function () {
+                $('allDlg').showModal();
+            };
+        }
+    }
+
+    if (($('cal') || $('checks')) && !$('evAdd')) buildPopups();
 
     if (p && p.tasks && p.done) state = p;
 
@@ -154,7 +270,7 @@
 
     /* MARK: Events */
     var REPS = { none: 'once', week: 'weekly', month: 'monthly', year: 'yearly' };
-    var ICONS = [['star', '★'], ['heart', '♥'], ['flag', '⚑'], ['plane', '✈'], ['mail', '✉'], ['phone', '☎'], ['music', '♫'], ['alert', '⚠'], ['scissors', '✂'], ['pen', '✎'], ['home', '⌂'], ['gear', '⚙'], ['money', '$'], ['plus', '✚'], ['umbrella', '☂'], ['moon', '☾'], ['flower', '✿'], ['crown', '♛'], ['spark', '✦'], ['key', '⚿']];
+    var ICONS = [['star', '★'], ['heart', '♥'], ['flag', '⚑'], ['plane', '✈'], ['mail', '✉'], ['phone', '☎'], ['music', '♫'], ['alert', '⚠'], ['scissors', '✂'], ['pen', '✎'], ['home', '⌂'], ['gear', '⚙'], ['money', '$'], ['plus', '✚'], ['umbrella', '☂'], ['moon', '☾'], ['flower', '✿'], ['crown', '♛'], ['spark', '✦'], ['key', '⚿'], ['chess', '♟'], ['keyboard', '⌨'], ['sun', '☀'], ['snow', '❄'], ['check', '✓'], ['medical', '⚕'], ['scales', '⚖']];
 
     function occurs(e, k) {
         if (k < e.date) return false;
@@ -184,10 +300,10 @@
     }
 
     /* MARK: Linked dates
-       Birthdays and renewals are kept on personal/dates/ under their own keys. Here they become read-only events that show on the calendar and in the countdowns like an event with ⏱ on, from `lead` days before (CD_DAYS unless a renewal asks for more). They're never written into state.events, so nothing has to be kept in step and nothing can be doubled; they're only edited on that page.
-         renewals   [{ id, name, expires: 'YYYY-MM-DD' or '', every: years, lead: days, lapse: true = stop reminding once expired, note }]
+       Birthdays and renewals are kept under their own keys. Here they become events that show on the calendar and in the countdowns like an event with ⏱ on, from `lead` days before (CD_DAYS unless a renewal asks for more). They're never written into state.events, so nothing has to be kept in step and nothing can be doubled; the add popup edits the keys themselves (see "Event form").
+         renewals   [{ id, name, expires: 'YYYY-MM-DD' or '', every: years (for Renewed), lead: days, lapse: true = stop reminding once expired, note }]
          birthdays  [{ id, name, md: 'MM-DD', year (optional), note }] */
-    var REN = 'renewals', BDAY = 'birthdays', DATES_PAGE = '/personal/dates/';
+    var REN = 'renewals', BDAY = 'birthdays';
     var linked = [];
 
     function byId(local, remote) {
@@ -344,14 +460,21 @@
         var acts = document.createElement('div');
         acts.className = 'evacts';
 
-        /* Birthdays and renewals are edited on their own page */
+        /* Birthdays and renewals: Edit opens them in the popup (Remove is in there too) */
         if (e.linked) {
-            var a = document.createElement('a');
-            a.href = DATES_PAGE;
-            a.textContent = 'Edit';
-            a.title = 'Kept on the Birthdays & renewals page';
-            a.setAttribute('aria-label', 'Edit ' + e.name + ' on the Birthdays & renewals page');
-            acts.appendChild(a);
+            if ($('kinds')) {
+                var le = document.createElement('button');
+                le.type = 'button';
+                le.textContent = 'Edit';
+                le.setAttribute('aria-label', 'Edit ' + e.name);
+
+                le.onclick = function () {
+                    editLinked(e);
+                };
+
+                acts.appendChild(le);
+            }
+
             r.appendChild(i);
             r.appendChild(n);
             r.appendChild(m);
@@ -415,7 +538,10 @@
         var box = $('evAll');
         box.innerHTML = '';
 
-        if (!state.events.length) {
+        /* In the popup, birthdays and renewals are listed too (on a page with its own list they stay on their page) */
+        var list = $('allDlg') ? state.events.concat(linked) : state.events;
+
+        if (!list.length) {
             var p = document.createElement('p');
             p.className = 'note';
             p.textContent = 'No events yet.';
@@ -424,15 +550,16 @@
             return;
         }
 
-        /* Upcoming first, soonest first; one-time events that are over go last */
-        state.events.map(function (e) {
-            return { e: e, n: nextIn(e, 400) };
+        /* Upcoming first, soonest first; one-time events that are over, and expired renewals, go last */
+        list.map(function (e) {
+            return { e: e, n: e.linked === 'renewal' ? daysTo(e.date) : nextIn(e, 400) };
         }).sort(function (a, b) {
             return (a.n < 0) - (b.n < 0) || a.n - b.n || a.e.name.localeCompare(b.e.name);
         }).forEach(function (x) {
-            var when = x.n < 0 ? 'past' : x.n === 0 ? 'today' : x.n === 1 ? 'tomorrow' : 'next ' + niceDate(addDays(todayKey, x.n));
+            var on = addDays(todayKey, x.n);
+            var when = x.n < 0 ? (x.e.linked ? 'expired ' + niceDate(x.e.date, { month: 'short', day: 'numeric', year: 'numeric' }) : 'past') : x.n === 0 ? 'today' : x.n === 1 ? 'tomorrow' : 'next ' + niceDate(on);
 
-            box.appendChild(evRow(x.e, REPS[x.e.rep] + ' · ' + when));
+            box.appendChild(evRow(x.e, (x.e.linked ? detailOn(x.e, x.n < 0 ? x.e.date : on) : REPS[x.e.rep]) + ' · ' + when));
         });
     }
 
@@ -452,12 +579,23 @@
         }
 
         list.forEach(function (x) {
-            var r = document.createElement(x.e.linked ? 'a' : 'div');
+            var r = document.createElement('div');
             r.className = 'cd' + (x.n === 0 ? ' now' : x.n < 0 ? ' late' : '');
 
-            if (x.e.linked) {
-                r.href = DATES_PAGE;
-                r.title = 'Open Birthdays & renewals';
+            /* With the popup on the page, a row opens its event, birthday or renewal for editing */
+            if ($('kinds')) {
+                r.className += ' open';
+                r.tabIndex = 0;
+                r.setAttribute('role', 'button');
+                r.title = 'Edit';
+
+                r.onclick = r.onkeydown = function (ev) {
+                    if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return;
+
+                    ev.preventDefault();
+
+                    if (x.e.linked) editLinked(x.e); else startEdit(x.e);
+                };
             }
 
             var num = document.createElement('b');
@@ -476,8 +614,43 @@
         });
     }
 
-    /* MARK: Event form */
-    var editing = null;
+    /* MARK: Event form
+       The popup adds and edits three kinds (`kind`): 'ev' an event (state.events), 'bd' a birthday and 'ren' a renewal (the `birthdays` and `renewals` keys, shaped as in "Linked dates"). `editing` is the id being edited, in that kind's list. */
+    var editing = null, kind = 'ev';
+
+    var KINDS = {
+        ev: { add: 'Add an event', edit: 'Edit event (changes every repeat)', btn: 'Add event', first: 'evName' },
+        bd: { add: 'Add a birthday', edit: 'Edit birthday', btn: 'Add birthday', first: 'abName' },
+        ren: { add: 'Add a renewal', edit: 'Edit renewal', btn: 'Add renewal', first: 'arName' }
+    };
+
+    function dateList(k) {
+        var v = Sync.get(k, []);
+
+        return Array.isArray(v) ? v.slice() : [];
+    }
+
+    /* Shows one kind's fields; the switch is hidden while editing, since an edit can't change the kind */
+    function setKind(k) {
+        kind = k;
+
+        if (!$('kinds')) return;
+
+        $('kinds').hidden = !!editing;
+
+        [].forEach.call($('kinds').children, function (b) {
+            b.setAttribute('aria-pressed', b.getAttribute('data-k') === k ? 'true' : 'false');
+        });
+
+        [].forEach.call($('evDlg').querySelectorAll('[data-kind]'), function (d) {
+            d.hidden = d.getAttribute('data-kind') !== k;
+        });
+
+        $('evRemove').hidden = !editing;
+        $('arRenewed').hidden = true;
+        $('evTitle').textContent = editing ? KINDS[k].edit : KINDS[k].add;
+        $('evAdd').textContent = editing ? 'Save changes' : KINDS[k].btn;
+    }
 
     function startEdit(e) {
         editing = e.id;
@@ -488,13 +661,73 @@
 
         if ($('evCd')) $('evCd').checked = !!e.countdown;
 
-        $('evTitle').textContent = 'Edit event (changes every repeat)';
-        $('evAdd').textContent = 'Save changes';
-        $('evCancel').hidden = false;
-        $('evName').focus();
+        if ($('kinds')) {
+            setKind('ev');
+        } else {
+            $('evTitle').textContent = KINDS.ev.edit;
+            $('evAdd').textContent = 'Save changes';
+        }
+
+        openForm();
     }
 
-    function stopEdit() {
+    /* A birthday or renewal row's Edit: its stored record (not the calendar copy) goes into the form */
+    function editLinked(e) {
+        var isBd = e.linked === 'birthday', id = e.id.replace(/^(bd|ren)-/, '');
+        var rec = dateList(isBd ? BDAY : REN).filter(function (x) {
+            return x.id === id;
+        })[0];
+
+        if (!rec) return;
+
+        editing = id;
+
+        if (isBd) {
+            $('abName').value = rec.name;
+            $('abMonth').value = rec.md.slice(0, 2);
+            $('abDay').value = +rec.md.slice(3);
+            $('abYear').value = rec.year || '';
+            $('abNote').value = rec.note || '';
+        } else {
+            $('arName').value = rec.name;
+            $('arDate').value = rec.expires || '';
+            $('arEvery').value = rec.every || '';
+            $('arLead').value = rec.lead || '';
+            $('arNote').value = rec.note || '';
+            $('arLapse').checked = !!rec.lapse;
+        }
+
+        setKind(isBd ? 'bd' : 'ren');
+
+        /* Renewed: only for a renewal that has a date and is still reminded */
+        $('arRenewed').hidden = isBd || !rec.expires || !!rec.lapse;
+        openForm();
+    }
+
+    /* Same day `years` later; 29 February becomes the 28th in a non-leap year */
+    function addYears(k, years) {
+        var a = k.split('-').map(Number), y = a[0] + years, dim = new Date(y, a[1], 0).getDate();
+
+        return y + '-' + pad(a[1]) + '-' + pad(Math.min(a[2], dim));
+    }
+
+    /* Moves the expiry on by its interval, or clears it to type the new date when there's none; saved with Save changes */
+    function renewed() {
+        var every = +$('arEvery').value, d = $('arDate').value;
+
+        $('arDate').value = every && DATE.test(d) ? addYears(d, every) : '';
+        $('arRenewed').hidden = true;
+        $('arDate').focus();
+    }
+
+    function openForm() {
+        if ($('evDlg') && !$('evDlg').open) $('evDlg').showModal();
+
+        $(KINDS[kind].first).focus();
+    }
+
+    /* Empties the form, ready for a new event on the selected day (a birthday or renewal starts on that day too) */
+    function resetForm() {
         editing = null;
         $('evName').value = '';
         $('evIcon').value = '';
@@ -502,15 +735,115 @@
 
         if ($('evCd')) $('evCd').checked = false;
 
-        $('evTitle').textContent = 'Add an event';
-        $('evAdd').textContent = 'Add event';
-        $('evCancel').hidden = true;
+        if ($('kinds')) {
+            ['abName', 'abYear', 'abNote', 'arName', 'arNote'].forEach(function (id) {
+                $(id).value = '';
+            });
+
+            $('abMonth').value = sel.slice(5, 7);
+            $('abDay').value = +sel.slice(8);
+            $('abDay').setCustomValidity('');
+            $('arDate').value = sel;
+            $('arEvery').value = '';
+            $('arLead').value = '';
+            $('arLapse').checked = false;
+            setKind('ev');
+        } else {
+            $('evTitle').textContent = KINDS.ev.add;
+            $('evAdd').textContent = KINDS.ev.btn;
+        }
+    }
+
+    function stopEdit() {
+        resetForm();
+
+        if ($('evDlg') && $('evDlg').open) $('evDlg').close();
+    }
+
+    /* Saves a birthdays/renewals list and redraws, since Sync doesn't announce a page's own changes back to it */
+    function saveDates(k, list) {
+        Sync.set(k, list);
+        buildLinked();
+        stopEdit();
+        render();
+    }
+
+    function upsert(list, data, prefix) {
+        var old = editing && list.filter(function (x) {
+            return x.id === editing;
+        })[0];
+
+        return old ? list.map(function (x) {
+            return x === old ? Object.assign({ id: old.id }, data) : x;
+        }) : list.concat(Object.assign({ id: prefix + Date.now() }, data));
+    }
+
+    /* The day must exist in that month (29 February with no year, or in a leap year) */
+    function saveBirthday() {
+        var name = $('abName').value.trim().replace(/\s+/g, ' '), m = +$('abMonth').value, day = +$('abDay').value, year = +$('abYear').value;
+        var dim = new Date(year || 2000, m, 0).getDate();
+
+        if (!name) return $('abName').focus();
+
+        $('abDay').setCustomValidity(!day ? 'Enter the day.' : day > dim ? 'That month has ' + dim + ' days' + (m === 2 && dim === 28 ? ' in ' + year : '') + '.' : '');
+
+        if (!$('abDay').reportValidity()) return;
+
+        var data = { name: name, md: pad(m) + '-' + pad(day), note: $('abNote').value.trim() };
+
+        if (year) data.year = year;
+
+        saveDates(BDAY, upsert(dateList(BDAY), data, 'b'));
+    }
+
+    function saveRenewal() {
+        var name = $('arName').value.trim().replace(/\s+/g, ' ');
+
+        if (!name) return $('arName').focus();
+
+        var data = { name: name, expires: $('arDate').value || '', note: $('arNote').value.trim() };
+        var ev = +$('arEvery').value, lead = +$('arLead').value;
+
+        if (ev) data.every = ev;
+
+        if (lead) data.lead = lead;
+
+        if ($('arLapse').checked) data.lapse = true;
+
+        saveDates(REN, upsert(dateList(REN), data, 'r'));
+    }
+
+    function saveForm() {
+        if (kind === 'bd') return saveBirthday();
+
+        if (kind === 'ren') return saveRenewal();
+
+        addEvent();
+    }
+
+    /* Remove, in the popup while editing */
+    function removeEditing() {
+        if (!editing) return;
+
+        if (kind === 'ev') {
+            return removeEvent(state.events.filter(function (x) {
+                return x.id === editing;
+            })[0] || { id: editing });
+        }
+
+        var k = kind === 'bd' ? BDAY : REN, id = editing;
+
+        saveDates(k, dateList(k).filter(function (x) {
+            return x.id !== id;
+        }));
     }
 
     function addEvent() {
         var name = $('evName').value.trim(), date = $('evDate').value;
 
-        if (!name || !DATE.test(date)) return;
+        if (!name) return $('evName').focus();
+
+        if (!DATE.test(date)) return;
 
         var ev = editing ? state.events.filter(function (x) {
             return x.id === editing;
@@ -555,12 +888,47 @@
         });
 
         $('evDate').value = todayKey;
-        $('evAdd').onclick = addEvent;
+        $('evAdd').onclick = saveForm;
         $('evCancel').onclick = stopEdit;
 
-        $('evName').onkeydown = function (e) {
-            if (e.key === 'Enter') addEvent();
-        };
+        /* Enter in any text field saves */
+        ['evName', 'abName', 'abDay', 'abYear', 'abNote', 'arName', 'arNote'].forEach(function (id) {
+            if ($(id)) {
+                $(id).onkeydown = function (e) {
+                    if (e.key === 'Enter') saveForm();
+                };
+            }
+        });
+
+        if ($('kinds')) {
+            $('kinds').onclick = function (e) {
+                var b = e.target.closest('[data-k]');
+
+                if (!b) return;
+
+                setKind(b.getAttribute('data-k'));
+                $(KINDS[kind].first).focus();
+            };
+
+            $('abDay').oninput = function () {
+                $('abDay').setCustomValidity('');
+            };
+
+            $('evRemove').onclick = removeEditing;
+            $('arRenewed').onclick = renewed;
+        }
+
+        if ($('evNew')) {
+            $('evNew').onclick = function () {
+                resetForm();
+                openForm();
+            };
+        }
+
+        /* Closed with Escape or the backdrop: drop a half-made edit */
+        if ($('evDlg')) $('evDlg').addEventListener('close', resetForm);
+
+        resetForm();
     }
 
     /* MARK: Calendar */

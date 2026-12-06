@@ -9,17 +9,15 @@
     const when = d => d < 0 ? '' : d === 0 ? ', today' : d === 1 ? ', tomorrow' : ' in ' + d + ' days';
 
     function renderTasks() {
-        const t = Tasks.today(), cds = Tasks.countdowns(), dated = cds.filter(c => c.kind);
+        const t = Tasks.today(), cds = Tasks.countdowns();
 
         $('liveToday').textContent = t.total ? t.done + ' of ' + t.total + ' tasks done' + (t.done === t.total ? ' ✓' : '') : '';
 
+        /* The most urgent countdown (an expired renewal comes first, and is highlighted) */
         $('liveCal').textContent = cds.length
             ? 'Next: ' + (cds[0].icon ? cds[0].icon + ' ' : '') + cds[0].name + when(cds[0].days) + (cds.length > 1 ? ' (+' + (cds.length - 1) + ' more)' : '')
             : '';
-
-        /* Birthdays & renewals: the most urgent one (an expired renewal first) */
-        $('liveDates').textContent = dated.length ? dated[0].name + when(dated[0].days) + (dated.length > 1 ? ' (+' + (dated.length - 1) + ' more)' : '') : '';
-        $('liveDates').classList.toggle('due', dated.length > 0 && dated[0].days < 0);
+        $('liveCal').classList.toggle('due', cds.length > 0 && cds[0].days < 0);
     }
 
     Tasks.onChange(renderTasks);

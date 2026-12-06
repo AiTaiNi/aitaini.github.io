@@ -42,5 +42,8 @@ tools/purchase-receipts/*.png
 tools/purchase-receipts/*.xml
 tools/purchase-receipts/tessdata/
 
+# Local dev tools (headless browser for screenshots), never part of the site
+.devtools/
+
 # Python bytecode
 __pycache__/

@@ -52,6 +52,27 @@ h1 {
   white-space: nowrap
 }
 
+/* Header buttons (Settings, Refresh, Manage…) look like the links beside them, so the header stays one light row */
+.tools > button {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  color: var(--link);
+  font-weight: 400;
+  white-space: nowrap
+}
+
+.tools > button:hover {
+  background: none;
+  text-decoration: underline
+}
+
+/* A header button whose panel is open (Statements' ⚙ Manage) */
+.tools > button[aria-expanded=true] {
+  font-weight: 500;
+  text-decoration: underline
+}
+
 /* MARK: Cards */
 .grid {
   display: grid;
