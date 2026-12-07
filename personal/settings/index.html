@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/base.css">
+  <link rel="stylesheet" href="/assets/app.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
+  <script src="/assets/sync.js"></script>
+</head>
+
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Settings</h1>
+      </div>
+      <nav class="tools">
+        <a href="/personal/">All pages</a>
+        <a href="/personal/dashboard/">Dashboard</a>
+      </nav>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Look</h2>
+        <div class="field">
+          <span>Theme</span>
+          <div class="seg" id="theme">
+            <button type="button" data-v="dark">Dark</button>
+            <button type="button" data-v="light">Light</button>
+            <button type="button" data-v="system">Like the device</button>
+          </div>
+        </div>
+        <div class="field">
+          <span>Colour</span>
+          <div class="hues" id="hues"></div>
+        </div>
+        <div class="field">
+          <span></span>
+          <label class="hue"><input type="range" id="hue" min="0" max="359" step="1" aria-label="Colour hue"><b id="hueVal"></b></label>
+        </div>
+        <p class="note">Applies to every private page, on all your devices. The main site keeps its own colours.</p>
+      </section>
+
+      <section class="card">
+        <h2>Hub tiles</h2>
+        <div id="tiles" class="tilelist">
+          <p class="note">Loading…</p>
+        </div>
+        <p class="note">Unticked tiles are hidden on the hub. The pages still work from their links.</p>
+      </section>
+
+      <section class="card wide">
+        <h2>Devices</h2>
+        <ul class="devices" id="devices"></ul>
+        <div class="btns">
+          <button type="button" id="outOthers">Sign out other devices</button>
+          <button type="button" id="outAll" class="danger">Sign out everywhere</button>
+        </div>
+        <p class="msg" id="devMsg" aria-live="polite"></p>
+        <p class="note">Each browser adds itself here the first time it opens a private page each day. Signing out others stops their sessions from renewing; each one is signed out within the hour.</p>
+      </section>
+
+      <section class="card wide">
+        <h2>Backup</h2>
+        <div class="btns">
+          <button type="button" id="bkDown" class="pri">Download everything</button>
+          <button type="button" id="bkOpen">Restore from a backup…</button>
+        </div>
+        <input type="file" id="bkFile" accept=".json,application/json" hidden>
+        <div id="bkPlan" hidden>
+          <p id="bkSummary"></p>
+          <div class="checks" id="bkParts"></div>
+          <div class="btns">
+            <button type="button" id="bkGo" class="pri">Restore</button>
+            <button type="button" id="bkCancel">Cancel</button>
+          </div>
+        </div>
+        <p class="msg" id="bkMsg" aria-live="polite"></p>
+        <p class="note">One JSON file with every synced setting and list (to-do, shopping, bookmarks, calendar…) and the database tables (statements, receipts, Indonesian study). Files in the Files page aren’t included. Restoring adds back what the backup holds and replaces those same items; nothing else is deleted.</p>
+
+        <details class="bk">
+          <summary>Calendar data only</summary>
+          <div class="btns">
+            <button id="expJson">Export JSON</button>
+            <button id="expCsv">Export task history CSV</button>
+            <button id="expEv">Export events CSV</button>
+            <button id="impFile">Import JSON…</button>
+            <button id="impPaste">Paste JSON</button>
+            <button id="saveAs">Save as…</button>
+            <button id="openPick">Open file…</button>
+          </div>
+          <input type="file" id="fileIn" accept=".json,application/json" hidden>
+          <textarea id="dataText" hidden placeholder="Paste exported JSON here"></textarea>
+          <div class="btns" id="impActions" hidden>
+            <button id="doMerge">Merge into current</button>
+            <button id="doReplace">Replace everything</button>
+            <button id="doCancel">Cancel</button>
+          </div>
+          <p class="msg" id="dataMsg"></p>
+          <p class="note">Daily tasks, their history and events only, with a choice to merge. The CSV files are for spreadsheets.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <script src="/assets/tasks.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>

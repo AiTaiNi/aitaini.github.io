@@ -160,3 +160,158 @@ main > * + * {
         justify-content: flex-end
     }
 }
+
+/* MARK: Popups (share, scan) */
+dialog h3 {
+    margin: 0 0 12px;
+    color: var(--title);
+    overflow-wrap: anywhere
+}
+
+dialog .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: 12px
+}
+
+dialog .row.left {
+    justify-content: space-between
+}
+
+dialog .row .rm {
+    margin-right: auto;
+    background: transparent;
+    color: var(--sub)
+}
+
+dialog .row .rm:hover {
+    background: var(--neg-tint);
+    color: var(--neg)
+}
+
+/* Share: QR code beside the link */
+.shbox {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 12px
+}
+
+.qr {
+    flex: none;
+    width: 168px;
+    aspect-ratio: 1;
+    border-radius: var(--radius);
+    background: #fff;
+    overflow: hidden
+}
+
+.qr:empty {
+    background: var(--tint)
+}
+
+.qr svg {
+    display: block;
+    width: 100%;
+    height: 100%
+}
+
+.shside {
+    flex: 1;
+    min-width: 200px
+}
+
+#shLink {
+    width: 100%;
+    font-size: .8rem
+}
+
+.shside .btns {
+    margin-top: 8px
+}
+
+/* Scan */
+#scanDlg {
+    width: min(720px, 96vw)
+}
+
+.stage {
+    position: relative;
+    margin: 0 auto;
+    background: var(--tint);
+    touch-action: none
+}
+
+/* Sized to the photo's shape by scan.js */
+.stage canvas,
+.stage svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%
+}
+
+.stage svg polygon {
+    fill: color-mix(in srgb, var(--primary) 18%, transparent);
+    stroke: var(--primary)
+}
+
+.stage svg circle {
+    fill: color-mix(in srgb, var(--card) 70%, transparent);
+    stroke: var(--primary);
+    cursor: grab
+}
+
+.pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px
+}
+
+.pages figure {
+    margin: 0;
+    display: grid;
+    gap: 4px;
+    justify-items: center
+}
+
+.pages canvas {
+    max-width: 120px;
+    max-height: 160px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow)
+}
+
+.pages figcaption {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: .8rem;
+    color: var(--sub)
+}
+
+.pages figcaption button {
+    padding: 0 6px;
+    font-size: .78rem
+}
+
+.pages figcaption .rm {
+    background: transparent;
+    color: var(--sub)
+}
+
+.scname {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    color: var(--sub)
+}
+
+.scname input {
+    flex: 1;
+    min-width: 0
+}

@@ -10,8 +10,6 @@ usual RLS rule (grows over time, needs querying), **storage** = a private Storag
 ## Personal records
 
 - [ ] **Reading / wishlist**: books, games and things to buy, with status, priority and price. A "bought" button could match it to the statement charge later.
-- [ ] **Savings goals**: a target, a date and what's put aside each month, with the Expenses page's yearly "set aside per month" as one goal.
-- [ ] **People**: gift ideas and small notes per person (sizes, likes, last gift given). Birthdays are done (see **Done**); this could grow from the `birthdays` key.
 
 ## Utility
 
@@ -21,22 +19,12 @@ usual RLS rule (grows over time, needs querying), **storage** = a private Storag
 
 ## Home & life admin
 
-- [ ] **Home maintenance**: interval chores that aren't daily (filters, descaling, deep cleaning, pet supplies), with "due in" bars, the next ones on Today. *kv*
 - [ ] **Pet care**: feeding schedule, vet visits, vaccines, weight chart and medication doses with reminders. *table*
-- [ ] **Where is it?**: a searchable home inventory of *where things are* (which box has the HDMI cables), with optional photos. *table + storage*
 - [ ] **Trip planner**: itinerary by day, bookings, budget in several currencies (soles, US$, rupiah), documents and a packing list; a map of everywhere visited. *table*
-
-## Across all pages
-
-- [ ] **Quick search (Ctrl+K)**: one box on every private page that searches tasks, events, notes, statements and expense lines, and jumps to the right page.
-- [ ] **Settings page**: theme and hue, signed-in devices, sign out everywhere, and which hub tiles are shown.
-- [ ] **Backup & export**: download every `kv` key and the statement tables as one JSON file, and restore from it.
-- [ ] **Reminders**: browser notifications for countdowns, yearly payments and the import reminder, while a private page is open.
 
 ## Tools & infrastructure
 
 - [ ] **Private vault**: notes encrypted in the browser with a passphrase (Web Crypto, AES-GCM) before upload, so even the database only holds ciphertext. For recovery codes, Wi-Fi passwords and similar. *table*
-- [ ] **Quick capture**: add a task, link or note from the phone without opening the site. On Android the share target already takes links (to Bookmarks) and files (to Files); what's left is tasks and notes, and iOS (a Shortcut posting to a small Supabase Edge Function with a personal token). *table*
 - [x] **Flashcard engine**: done: `/assets/srs.js` (FSRS, card store, offline queue), with an SQL template and example in [flashcards.md](flashcards.md). Any page (art terms, programming, trivia) can now have its own deck. *table*
 
 ## Indonesian
@@ -50,25 +38,10 @@ Practical tools and life admin that build on the pages already there, rather tha
 ### Dates and reminders
 
 - [ ] **Free trials & return windows**: "trial ends", "return by" and "warranty claim by" dates as another kind in the calendar's + Add popup (like renewals), shown in the countdowns the same way (no Calendar entries). A trial about to turn into a charge is the one reminder that saves money directly. *kv*
-- [ ] **Orders & deliveries**: things ordered online with the shop, a tracking link and the expected date; a countdown until it arrives, red once it's late, and "Received" clears it. Could be filled in from a shared link. *kv*
-- [ ] **Push reminders**: the **Reminders** idea above, but arriving with the app closed: Web Push from a scheduled Supabase Edge Function that reads the same countdown data. Works on Android, and on iOS 16.4+ for the installed app. *table (push subscriptions)*
-
-### Home and things
-
-- [ ] **Restock**: things that run out on a rhythm (coffee, toothpaste, cat litter). Learns the usual interval from when they're ticked off on the Shopping list and puts them back on the list when they're due. *kv*
-- [ ] **Manuals & warranties**: devices and appliances with model, serial number, purchase date, and the receipt and manual from the Files bucket; the warranty end shows up as a renewal date without being entered twice. Pairs with **Where is it?**. *kv + storage*
-
-### Money (practical, no stats)
-
-- [ ] **IOUs**: money lent to or borrowed from friends, with currency, date and a "settled" tick; the open total per person. Could live on the **People** page. *kv*
-- [ ] **Currency converter**: soles, US$ and rupiah (and others) at the rate the Dashboard already fetches; a small "what's this in soles" box, handy for the Trip planner and US$ prices. *none*
 
 ### Files and tools
 
-- [ ] **Scan to Files**: photograph a paper with the phone camera, crop and straighten it, join several pages into one PDF and upload it to the Files bucket. *storage*
-- [ ] **Share a file**: a link to one file on the Files page that works for a set time (1 day, 7 days), with a QR code, for sending a document to someone without an account. *storage*
 - [ ] **Accounts directory**: which services you have accounts with, the email and username used, the 2FA method and where the recovery codes are (in the vault), but no passwords. Answers "which email did I sign up with?". *kv*
-- [ ] **Dev toolbox**: small tools that run only in the browser: JSON format/validate, Base64 and URL encode, timestamps to dates, UUIDs, a regex tester and colour conversion. Pairs with **Snippets vault**. *none*
 
 ## Done
 
@@ -88,17 +61,21 @@ Practical tools and life admin that build on the pages already there, rather tha
 - [x] **Birthdays & renewals** (in the calendar's + Add popup; was its own page): documents with an expiry date, how often they're renewed (Renewed, in the edit popup, moves the date on) and an optional earlier reminder; birthdays with an optional year for the age. Both show on the calendar and in every countdown list from 2 weeks before (`Tasks.REMIND_DAYS`), read from their own keys (`renewals`, `birthdays`) at render time, never stored as calendar events, so nothing is doubled. An expired renewal stays in the countdowns until renewed, unless set to lapse. [/assets/tasks.js](../assets/tasks.js)
 - [x] **Bookmarks / read later**: link board with tags, search, pinned tiles at the top (usable as a start page) and a Read later inbox. Links shared to the installed app on Android (`share_target` in the manifest), from an iOS Shortcut or from a bookmarklet land in Read later; a link already saved is moved up instead of added twice. Key `bookmarks`; live line on the hub. [personal/bookmarks/](../personal/bookmarks/)
 - [x] **Private file drop**: drop, paste or pick files into a private Storage bucket (one folder per user), with previews, rename, download and delete through signed links. Files shared to the installed app on Android are uploaded here. [personal/files/](../personal/files/), [file-drop.md](file-drop.md)
+- [x] **Settings page**: theme (dark, light or like the device) and colour for every private page, which hub tiles show, the devices that have been signed in (named, renamable) with "sign out other devices" and "sign out everywhere". Look and tiles in the key `prefs`, applied by `/assets/sync.js` before a page is drawn; devices in `devices`. [personal/settings/](../personal/settings/)
+- [x] **Backup & export** (on the Settings page): every synced key and the statement, receipt and Indonesian tables in one JSON file, and a restore that shows what's in the file and upserts the ticked parts (nothing is deleted). The daily-tasks-only backup with merge and CSV moved here from the Dashboard.
+- [x] **Share a file** (Files page): a signed link to one file for 1 hour, 1 day, 7 or 30 days, with a QR code and the phone's share sheet. [file-drop.md](file-drop.md#sharing-a-file)
+- [x] **Scan to Files** (Files page): photos of paper, corners found and adjustable, straightened, colour/grey/document look, several pages joined into one PDF and uploaded; all in the browser. [file-drop.md](file-drop.md#scanning-paper)
 
 ### Groundwork
 
 - [x] Sign-in and cross-device sync for private pages (Supabase). [sync-setup.md](sync-setup.md)
 - [x] Page template and guide. [template/](template/)
-- [x] Shared look with the main site: theme, hue and shapes in `/assets/base.css`, tool-page layout in `/assets/app.css`, task/calendar feature in `/assets/tasks.js` + `tasks.css` (one shared data set).
+- [x] Shared look with the main site: theme, hue and shapes in `/assets/base.css`, tool-page layout in `/assets/app.css` (sized like the main site at about 90%; three columns on wide screens for the Dashboard and Today), task/calendar feature in `/assets/tasks.js` + `tasks.css` (one shared data set).
 
 ## Not planned
 
 <details>
-<summary>Ideas set aside (33)</summary>
+<summary>Ideas set aside (47)</summary>
 
 ### Built on what's already tracked
 
@@ -121,6 +98,8 @@ Practical tools and life admin that build on the pages already there, rather tha
 - [-] **Health**: weight, workouts, medication/supplement checklist; doctor and pharmacy visits could be linked from the Health insight category.
 - [-] **Collection**: figures, games, art books and other things owned, with where they're kept, what they cost and a wishlist side. Game purchases are already in the Games insight category.
 - [-] **Learning log**: courses, languages or skills with a streak counter (like the daily tasks) and notes.
+- [-] **Savings goals**: a target, a date and what's put aside each month, with the Expenses page's yearly "set aside per month" as one goal.
+- [-] **People**: gift ideas and small notes per person (sizes, likes, last gift given). Birthdays are done (see **Done**); this could grow from the `birthdays` key.
 
 ### Utility
 
@@ -153,11 +132,32 @@ Practical tools and life admin that build on the pages already there, rather tha
 
 - [-] **Plants**: watering and fertilising intervals per plant, a photo timeline, and a "water today" list. *kv + storage*
 - [-] **Bucket list**: things to do once, with a photo and date when done, grouped by place or theme. *kv*
+- [-] **Home maintenance**: interval chores that aren't daily (filters, descaling, deep cleaning, pet supplies), with "due in" bars, the next ones on Today. *kv*
+- [-] **Where is it?**: a searchable home inventory of *where things are* (which box has the HDMI cables), with optional photos. *table + storage*
+- [-] **Restock**: things that run out on a rhythm (coffee, toothpaste, cat litter). Learns the usual interval from when they're ticked off on the Shopping list and puts them back on the list when they're due. *kv*
+- [-] **Manuals & warranties**: devices and appliances with model, serial number, purchase date, and the receipt and manual from the Files bucket; the warranty end shows up as a renewal date without being entered twice. Pairs with **Where is it?**. *kv + storage*
+
+### Across all pages
+
+- [-] **Quick search (Ctrl+K)**: one box on every private page that searches tasks, events, notes, statements and expense lines, and jumps to the right page.
+- [-] **Reminders**: browser notifications for countdowns, yearly payments and the import reminder, while a private page is open.
+
+### Dates and reminders
+
+- [-] **Orders & deliveries**: things ordered online with the shop, a tracking link and the expected date; a countdown until it arrives, red once it's late, and "Received" clears it. Could be filled in from a shared link. *kv* *Set aside: an event added by hand on the calendar is enough, if anything.*
+- [-] **Push reminders**: browser notifications for countdowns, arriving with the app closed: Web Push from a scheduled Supabase Edge Function that reads the same countdown data. *table (push subscriptions)* *Set aside: not wanted (built once, then removed).*
+
+### Money
+
+- [-] **IOUs**: money lent to or borrowed from friends, with currency, date and a "settled" tick; the open total per person. Could live on the **People** page. *kv* *Set aside: a note or to-do item covers it.*
+- [-] **Currency converter**: soles, US$ and rupiah (and others) at the rate the Dashboard already fetches; a small "what's this in soles" box, handy for the Trip planner and US$ prices. *none*
 
 ### Tools & infrastructure
 
 - [-] **Personal wiki**: Markdown pages with `[[links]]` and backlinks, for notes that outgrow the notepad. *table*
 - [-] **Time zones**: friends and places with their local time and "good time to message?" shading, handy for Discord friends abroad. *kv*
 - [-] **On this day**: everything from this date in earlier years across pages (events, finished tasks, journal, quotes added, places visited). *reads other pages*
+- [-] **Quick capture**: add a task, link or note from the phone without opening the site. On Android the share target already takes links (to Bookmarks) and files (to Files); what's left is tasks and notes, and iOS (a Shortcut posting to a small Supabase Edge Function with a personal token). *table* *Set aside: mostly there already (Android's Share sends links to Bookmarks and files to Files); only tasks, notes and iOS were missing.*
+- [-] **Dev toolbox**: small tools that run only in the browser: JSON format/validate, Base64 and URL encode, timestamps to dates, UUIDs, a regex tester and colour conversion. Pairs with **Snippets vault**. *none*
 
 </details>

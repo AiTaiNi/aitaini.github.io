@@ -6,6 +6,16 @@
     $('hello').textContent = h < 12 ? 'Good morning' : h < 19 ? 'Good afternoon' : 'Good evening';
     $('date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 
+    /* Tiles turned off on the Settings page (prefs.hidden holds their links) */
+    function hideTiles(p) {
+        const hidden = (p && p.hidden) || [];
+
+        document.querySelectorAll('.tile').forEach(t => t.hidden = hidden.includes(t.getAttribute('href')));
+    }
+
+    Sync.on('prefs', hideTiles);
+    hideTiles(Sync.get('prefs'));
+
     const when = d => d < 0 ? '' : d === 0 ? ', today' : d === 1 ? ', tomorrow' : ' in ' + d + ' days';
 
     function renderTasks() {

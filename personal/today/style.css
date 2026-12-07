@@ -64,3 +64,8 @@
         font-size: 1.5rem
     }
 }
+
+/* At three columns the cards keep their own height instead of stretching to the notes column */
+.grid.g3 {
+    align-items: start
+}

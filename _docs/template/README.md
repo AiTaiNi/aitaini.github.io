@@ -27,8 +27,10 @@ Pages share the main site's look, so a change to the hue or colours in one place
 
 1. **`/assets/base.css`**: shared with the main site. It holds the theme tokens (`--hue`, `--accent-hue`,
    colours, radii, borders, shadows), the dark theme (`class="dark"` on `<html>`), and `.card`, `.btn` and `.chip`.
-   **The site's hue is set here**, not per page.
-2. **`/assets/app.css`**: the layout and controls every tool page uses (listed below).
+   **The site's default hue is set here**, not per page. On private pages the Settings page can change the theme and
+   hue for all of them (`/assets/sync.js` applies it), which only works if pages use the tokens.
+2. **`/assets/app.css`**: the layout and controls every tool page uses (listed below). It sets a 14px root size, so
+   pages look like the main site at about 90%; size things in `rem`/`em` so they follow it.
    - **`/assets/tasks.css` + `/assets/tasks.js`**: the daily tasks / calendar / events / countdowns feature,
      for pages that show any of it (dashboard, today). The script only runs the parts whose elements
      the page has (see the comment at its top), and every page shares the same data (`daily-tasks-v1`). A page
@@ -45,6 +47,7 @@ Pages share the main site's look, so a change to the hue or colours in one place
 | --- | --- |
 | `header`, `h1`, `.sub`, `.tools` | Page title row, live subtitle (only when it shows something that changes), links/buttons on the right |
 | `.grid`, `.card`, `.wide`, `.stack` | Two-column card layout (one column under 720px); `.wide` spans both |
+| `main.w3` + `.grid.g3`, `.stack.join3` / `.split3` | Three columns from 1200px wide (Dashboard, Today): `.join3` groups cards into one column only at three columns, `.split3` gives each of its cards a column there |
 | `.card h2` | Card title with the main site's accent bar |
 | `button`, `button.pri`, `button[aria-pressed=true]` | Tinted button, main action, selected toggle |
 | `.seg` | Segmented toggle (wrap `aria-pressed` buttons) |

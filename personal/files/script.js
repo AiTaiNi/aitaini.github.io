@@ -97,21 +97,105 @@
         const name = url ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: f.name, className: 'name' }) : el('span', { textContent: f.name, className: 'name' });
 
         const dl = el('a', { textContent: 'Download', className: 'btnlike', href: url ? url + '&download=' + encodeURIComponent(f.name) : '#' });
+        const sh = el('button', { type: 'button', textContent: 'Share', onclick: () => openShare(f) });
         const rn = el('button', { type: 'button', textContent: 'Rename', onclick: () => rename(f, li) });
         const rm = el('button', { type: 'button', textContent: 'Delete', className: 'rm', onclick: () => del(f, rm) });
 
         dl.setAttribute('aria-label', 'Download ' + f.name);
+        sh.setAttribute('aria-label', 'Share ' + f.name);
         rn.setAttribute('aria-label', 'Rename ' + f.name);
         rm.setAttribute('aria-label', 'Delete ' + f.name);
 
         const li = el('li', {}, [
             el('div', { className: 'thumb' }, [thumb]),
             el('div', { className: 'main' }, [name, el('em', { textContent: [size(m.size || 0), when].join(' · ') })]),
-            el('div', { className: 'acts' }, [dl, rn, rm])
+            el('div', { className: 'acts' }, [dl, sh, rn, rm])
         ]);
 
         return li;
     }
+
+    /* MARK: Sharing
+       A signed link to one file that works for the chosen time, for someone without an account. Storage can't cancel a single
+       link, but renaming or deleting the file makes every link to it stop working. The QR code is drawn by qrcode-generator,
+       loaded the first time it's needed. */
+    const SHARE_FOR = [[3600, '1 hour'], [86400, '1 day'], [7 * 86400, '7 days'], [30 * 86400, '30 days']];
+    let shareFile = null, shareFor = 86400, qrLib = null;
+
+    $('shFor').replaceChildren(...SHARE_FOR.map(([s, label]) => {
+        const b = el('button', { type: 'button', textContent: label });
+
+        b.dataset.s = s;
+
+        return b;
+    }));
+
+    const loadQr = () => qrLib ||= new Promise((ok, no) => {
+        const sc = el('script', { src: 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js', onload: () => ok(window.qrcode), onerror: no });
+
+        document.head.append(sc);
+    });
+
+    function openShare(f) {
+        shareFile = f;
+        $('shName').textContent = f.name;
+        $('shareDlg').showModal();
+        makeLink();
+    }
+
+    async function makeLink() {
+        $('shFor').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === shareFor));
+        $('shLink').value = 'Making a link…';
+        $('shQr').replaceChildren();
+        $('shMsg').textContent = '';
+
+        const f = shareFile, { data, error } = await db.storage.from(BUCKET).createSignedUrl(pathOf(f.name), shareFor);
+
+        if (f !== shareFile) return;
+
+        if (error) {
+            $('shLink').value = '';
+            $('shMsg').textContent = 'Couldn’t make a link: ' + error.message;
+
+            return;
+        }
+
+        const until = new Date(Date.now() + shareFor * 1000).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+        $('shLink').value = data.signedUrl;
+        $('shUntil').textContent = 'Works until ' + until + '. Anyone with the link can open the file until then; renaming or deleting the file stops it early.';
+        $('shNative').hidden = !navigator.share;
+
+        try {
+            const qr = (await loadQr())(0, 'L');
+
+            qr.addData(data.signedUrl);
+            qr.make();
+            $('shQr').innerHTML = qr.createSvgTag({ cellSize: 3, margin: 3, scalable: true });
+        } catch {
+            $('shQr').replaceChildren(el('p', { className: 'note', textContent: 'The QR code couldn’t be drawn (offline?). The link still works.' }));
+        }
+    }
+
+    $('shFor').onclick = e => {
+        const b = e.target.closest('button');
+
+        if (b) { shareFor = +b.dataset.s; makeLink(); }
+    };
+
+    $('shCopy').onclick = async () => {
+        try {
+            await navigator.clipboard.writeText($('shLink').value);
+            $('shMsg').textContent = 'Copied.';
+        } catch {
+            $('shLink').select();
+            $('shMsg').textContent = 'Press Ctrl+C to copy.';
+        }
+    };
+
+    $('shNative').onclick = () => navigator.share({ title: shareFile.name, url: $('shLink').value }).catch(() => { });
+    $('shDone').onclick = () => $('shareDlg').close();
+    $('shLink').onfocus = () => $('shLink').select();
 
     /* MARK: Changes */
     /* Delete is permanent, so it takes a second tap within a few seconds */
@@ -297,6 +381,16 @@
     });
 
     $('q').addEventListener('input', render);
+
+    /* For the scanner (scan.js): uploads like a dropped file */
+    window.Files = { upload };
+
+    /* The share popup closes on a click outside it (the scanner doesn't, so a stray tap can't lose its pages) */
+    $('shareDlg').addEventListener('click', e => {
+        const d = $('shareDlg'), r = d.getBoundingClientRect();
+
+        if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close();
+    });
 
     /* Signed links stop working after an hour: get fresh ones when coming back to a page left open */
     document.addEventListener('visibilitychange', () => {

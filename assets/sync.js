@@ -12,7 +12,11 @@
      Sync.on('my-key', fn)         fn(value) runs when a newer copy arrives from another device
      Sync.ready()                  promise: the first download from the server is done
 
-   Values are stored in localStorage under the same key, so the page still works offline. */
+   Values are stored in localStorage under the same key, so the page still works offline.
+
+   Every page also syncs two keys of its own here, both set from the Settings page (personal/settings/):
+     prefs     { theme: 'dark' | 'light' | 'system', hue: 0-359, hidden: [hub tile links] }, applied before the page is drawn
+     devices   { [device id]: { name, auto, seen: 'YYYY-MM-DD', app } }, each browser notes itself once a day */
 (() => {
   const SUPABASE_URL = 'https://uiifjgogxvsprwzkexsq.supabase.co';   /* Project URL, e.g. https://abcdefgh.supabase.co */
   const SUPABASE_KEY = 'sb_publishable_FaCgeELZ3-Yj-q1o_eLCrA_f-J9lsCc';   /* Publishable (or legacy anon) key. Meant to be public; the database rules protect the data. */
@@ -30,6 +34,72 @@
 
   const keys = new Set(), merges = {}, handlers = {}, timers = {};
   const emit = k => (handlers[k] || []).forEach(fn => { try { fn(read(k)); } catch (e) { console.error(e); } });
+
+  /* MARK: Look
+     Theme and hue from the Settings page. Applied here because every private page loads this file in <head>, so the
+     page is never drawn in the wrong colours first. Without a choice the pages stay dark, as their <html> says. */
+  const PREFS = 'prefs', darkMq = matchMedia('(prefers-color-scheme: dark)');
+
+  function applyLook() {
+    const p = read(PREFS) || {}, h = document.documentElement;
+
+    h.classList.toggle('dark', p.theme === 'light' ? false : p.theme === 'system' ? darkMq.matches : true);
+
+    if (Number.isFinite(p.hue)) {
+      h.style.setProperty('--hue', p.hue);
+      h.style.setProperty('--accent-hue', (p.hue + 20) % 360);
+    } else {
+      h.style.removeProperty('--hue');
+      h.style.removeProperty('--accent-hue');
+    }
+  }
+
+  applyLook();
+  darkMq.addEventListener('change', applyLook);
+  keys.add(PREFS);
+  handlers[PREFS] = [applyLook];
+
+  /* MARK: Devices
+     For the Settings page's list of signed-in devices. Supabase doesn't let a browser list its sessions, so each one
+     notes itself (a random id kept in this browser, a name from the browser and system, the day it was last used). */
+  const DEVICES = 'devices';
+  let deviceId = read('device-id');
+
+  if (!deviceId) write('device-id', deviceId = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+
+  function deviceName() {
+    const u = navigator.userAgent;
+    const b = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'Browser';
+    const o = /Android/.test(u) ? 'Android' : /iPhone|iPad|iPod/.test(u) ? 'iOS' : /Windows/.test(u) ? 'Windows' : /Mac OS X/.test(u) ? 'macOS' : /CrOS/.test(u) ? 'ChromeOS' : /Linux/.test(u) ? 'Linux' : 'another system';
+
+    return b + ' on ' + o;
+  }
+
+  /* Both copies' devices are kept; for one in both, the copy used most recently */
+  merges[DEVICES] = (l, r) => {
+    const o = Object.assign({}, r);
+
+    Object.keys(l || {}).forEach(k => { if (!o[k] || (l[k].seen || '') > (o[k].seen || '')) o[k] = l[k]; });
+
+    return o;
+  };
+  keys.add(DEVICES);
+
+  let noted = false;
+
+  function noteDevice() {
+    if (noted) return;
+    noted = true;
+
+    const all = Object.assign({}, read(DEVICES)), me = all[deviceId] || {}, day = new Date().toLocaleDateString('en-CA');
+
+    if (me.seen === day) return;
+
+    all[deviceId] = { name: me.name || deviceName(), auto: deviceName(), seen: day };
+    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) all[deviceId].app = true;
+    window.Sync.set(DEVICES, all);
+    emit(DEVICES);   /* Sync.set doesn't tell this page's own handlers (the Settings page's list) */
+  }
 
   const db = SUPABASE_URL && SUPABASE_KEY && window.supabase ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
   let user = null;
@@ -109,6 +179,7 @@
     await pushAll();
     status('ok');
     markReady();
+    noteDevice();
   }
 
   /* Resolves after the first pull that reached the server, so a page can safely change data another page owns */
@@ -146,7 +217,13 @@
 
     /* For pages that need more than key/value storage (their own tables etc.) */
     get db() { return db; },
-    get user() { return user; }
+    get user() { return user; },
+
+    /* For the Settings page: this browser's id in `devices`, its default name, re-applying `prefs` after a change, and signing out */
+    deviceId,
+    deviceName,
+    applyLook,
+    signOut: scope => signOut(scope)
   };
 
   /* MARK: Sign-in screen and status pill */
@@ -200,7 +277,7 @@
     pill.innerHTML = '<i></i><span></span><button type="button" hidden>Sign out</button>';
     pillText = pill.querySelector('span');
     outBtn = pill.querySelector('button');
-    outBtn.onclick = signOut;
+    outBtn.onclick = () => signOut();
     document.body.appendChild(pill);
 
     if (!db) return;
@@ -237,12 +314,13 @@
     else f.password.value = '';
   }
 
-  /* Upload anything pending, then remove the synced data from this browser (it stays on the server) */
-  async function signOut() {
+  /* Upload anything pending, then remove the synced data from this browser (it stays on the server). The look (prefs) is kept, it isn't private.
+     scope 'global' also ends every other device's session (Supabase stops renewing them; each one is signed out within the hour). */
+  async function signOut(scope) {
     status('busy');
     await pushAll();
-    await db.auth.signOut();
-    keys.forEach(k => { try { localStorage.removeItem(k); } catch { } delete meta[k]; });
+    await db.auth.signOut(scope === 'global' ? { scope: 'global' } : undefined);
+    keys.forEach(k => { if (k === PREFS) return; try { localStorage.removeItem(k); } catch { } delete meta[k]; });
     saveMeta();
     location.reload();
   }

@@ -67,47 +67,6 @@ input[type=range] {
     padding: 2px 8px
 }
 
-/* MARK: Settings dialog */
-dialog h3 {
-    color: var(--title)
-}
-
-dialog label {
-    display: block;
-    margin: 12px 0 4px;
-    font-weight: 500
-}
-
-dialog input,
-dialog textarea {
-    width: 100%
-}
-
-dialog textarea {
-    min-height: 120px;
-    resize: vertical
-}
-
-.bk {
-    margin-top: 14px;
-    border-top: var(--border);
-    padding-top: 10px
-}
-
-details textarea {
-    width: 100%;
-    height: 110px;
-    margin-top: 10px;
-    font: 13px ui-monospace, Menlo, monospace
-}
-
-.row {
-    display: flex;
-    gap: 8px;
-    justify-content: flex-end;
-    margin-top: 16px
-}
-
 @media(max-width:720px) {
     .big {
         font-size: 1.5rem

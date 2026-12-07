@@ -56,6 +56,9 @@ Its [README](template/README.md) has the steps. The rest of this file explains w
   (the Supabase client) directly. [statements.md](statements.md) is a worked example (tables, rules and an
   import function).
 - **No new SQL is needed** for new keys; the `kv` table holds any key.
+- **Taken keys**: `prefs` (theme, colour and hidden hub tiles) and `devices` (the Settings page's device list) are
+  synced by `sync.js` itself on every page, and applied before the page is drawn. Don't use them for anything else.
+  A new page gets the theme and colour from the Settings page with nothing to do, as long as it uses the tokens.
 - **No secrets in page code**: the page source is public; only the stored data is private.
 
 ## Installed app

@@ -26,6 +26,7 @@
         <a href="/personal/">All pages</a>
         <a href="/personal/dashboard/">Dashboard</a>
         <a href="/personal/bookmarks/">Bookmarks</a>
+        <button id="scanOpen" title="Photograph paper and save it as a PDF">Scan</button>
       </nav>
     </header>
 
@@ -46,7 +47,64 @@
     </section>
   </main>
 
+  <dialog id="shareDlg">
+    <h3>Share <span id="shName"></span></h3>
+    <div class="seg" id="shFor" aria-label="Link works for"></div>
+    <div class="shbox">
+      <div class="qr" id="shQr"></div>
+      <div class="shside">
+        <input id="shLink" readonly aria-label="Link">
+        <div class="btns">
+          <button type="button" id="shCopy" class="pri">Copy link</button>
+          <button type="button" id="shNative" hidden>Share…</button>
+        </div>
+        <p class="note" id="shUntil"></p>
+        <p class="msg" id="shMsg" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="row"><button type="button" id="shDone">Done</button></div>
+  </dialog>
+
+  <dialog id="scanDlg" class="scan">
+    <h3>Scan to PDF</h3>
+    <input type="file" id="scPick" accept="image/*" capture="environment" multiple hidden>
+
+    <div id="scEdit" hidden>
+      <div class="stage" id="scStage">
+        <canvas id="scView"></canvas>
+        <svg id="scSvg" aria-label="Drag the corners onto the paper’s corners"><polygon></polygon><circle></circle><circle></circle><circle></circle><circle></circle></svg>
+      </div>
+      <p class="note">Drag the four corners onto the paper’s corners.</p>
+      <div class="row">
+        <button type="button" id="scRotate">Rotate</button>
+        <button type="button" id="scWhole">Whole photo</button>
+        <button type="button" id="scDrop" class="rm">Discard</button>
+        <button type="button" id="scUse" class="pri">Use this page</button>
+      </div>
+    </div>
+
+    <div id="scList">
+      <div class="pages" id="scPages"></div>
+      <p class="note" id="scEmpty">No pages yet. Take a photo of the paper from above, on something darker than it.</p>
+      <div class="row left">
+        <button type="button" id="scAdd">+ Add a page</button>
+        <div class="seg" id="scLook" aria-label="Look">
+          <button type="button" data-v="color">Colour</button>
+          <button type="button" data-v="grey">Grey</button>
+          <button type="button" data-v="doc">Document</button>
+        </div>
+      </div>
+      <label class="scname">Name <input id="scName" maxlength="100"></label>
+      <div class="row">
+        <button type="button" id="scCancel">Cancel</button>
+        <button type="button" id="scSave" class="pri" disabled>Save PDF to Files</button>
+      </div>
+    </div>
+    <p class="msg" id="scMsg" aria-live="polite"></p>
+  </dialog>
+
   <script src="script.js"></script>
+  <script src="scan.js"></script>
 </body>
 
 </html>

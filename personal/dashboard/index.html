@@ -17,7 +17,7 @@
 </head>
 
 <body>
-  <main>
+  <main class="w3">
     <header>
       <div>
         <h1 id="hello">Hello</h1>
@@ -28,11 +28,11 @@
         <a href="/personal/today/">Today</a>
         <a href="/personal/statements/">Statements</a>
         <button id="refresh">Refresh</button>
-        <button id="open">Settings</button>
+        <a href="/personal/settings/">Settings</a>
       </nav>
     </header>
 
-    <div class="grid">
+    <div class="grid g3">
       <section class="card">
         <h2>Calendar</h2>
         <div class="nav"><button id="prev" aria-label="Previous month">‹</button><b id="month"></b><span class="navr"><button id="goToday" title="Go to the current month and select today">Today</button><button id="next" aria-label="Next month">›</button></span></div>
@@ -50,6 +50,7 @@
         <div id="checks"></div>
       </section>
 
+      <div class="stack join3">
       <section class="card">
         <h2>Countdowns</h2>
         <div id="countdowns"></div>
@@ -70,34 +71,9 @@
         </form>
         <div id="todos"></div>
       </section>
+      </div>
     </div>
   </main>
-
-  <dialog id="dlg">
-    <h3 style="margin:0">Settings</h3>
-    <details class="bk">
-      <summary>Backup: import and export</summary>
-      <div class="btns" style="margin-top:10px">
-        <button id="expJson">Export JSON</button>
-        <button id="expCsv">Export task history CSV</button>
-        <button id="expEv">Export events CSV</button>
-        <button id="impFile">Import JSON…</button>
-        <button id="impPaste">Paste JSON</button>
-        <button id="saveAs">Save as…</button>
-        <button id="openPick">Open file…</button>
-      </div>
-      <input type="file" id="fileIn" accept=".json,application/json" hidden>
-      <textarea id="dataText" hidden placeholder="Paste exported JSON here"></textarea>
-      <div class="btns" id="impActions" hidden style="margin-top:10px">
-        <button id="doMerge">Merge into current</button>
-        <button id="doReplace">Replace everything</button>
-        <button id="doCancel">Cancel</button>
-      </div>
-      <p class="msg" id="dataMsg"></p>
-      <p class="note">JSON holds your tasks, history and events, for backup or moving devices. The CSV files are for spreadsheets.</p>
-    </details>
-    <div class="row"><button id="close" class="pri">Close</button></div>
-  </dialog>
 
   <script src="script.js"></script>
   <script src="/assets/tasks.js"></script>

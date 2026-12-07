@@ -24,6 +24,30 @@ offline they wait there and go up on the next visit to the page.
 The service worker has to be running for this, which it is once the app has been opened from the hub. A share
 right after a fresh install may fail once; share again.
 
+## Sharing a file
+
+**Share** on a file makes a signed link that works for 1 hour, 1 day, 7 or 30 days, with a QR code to scan from
+another phone, **Copy link**, and the phone's share sheet where there is one. Whoever has the link can open that one
+file without an account until it expires. Storage can't cancel a single link early, but renaming or deleting the
+file stops every link to it (the link names the file's path). The QR code is drawn by `qrcode-generator` from
+jsDelivr, loaded only when the popup first opens.
+
+## Scanning paper
+
+**Scan** in the header opens the scanner ([personal/files/scan.js](../personal/files/scan.js)). On a phone it opens
+the camera; on a computer it asks for image files.
+
+1. Each photo opens with four corners already placed on the paper (it looks for the bright area that stands out
+   from the background). Drag them onto the paper's corners if they're off, **Rotate** if needed, then **Use this
+   page**. **Whole photo** uses the photo as it is.
+2. **+ Add a page** for more. Pages can be moved earlier (‹), adjusted again or removed.
+3. **Colour**, **Grey** or **Document** (grey with the paper pushed to white and the text darkened) applies to every page.
+4. **Save PDF to Files** joins the pages into one PDF, A4 wide and as tall as each page, and uploads it like a drop.
+
+Everything happens in the browser; only the PDF is uploaded. Photograph the paper from above on something darker
+than it, with even light, for the best corners and contrast. Pages are about 170 dpi JPEGs, so a page is typically
+150–400 KB.
+
 ## One-time setup: create the bucket and its rules
 
 In Supabase: **SQL Editor → New query**, paste, **Run**. It should say *Success. No rows returned*. It's safe to

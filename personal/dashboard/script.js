@@ -91,11 +91,7 @@ $('#todos').onclick = e => {
     saveTodos(todos().filter(t => t.id !== id));
 };
 
-/* MARK: Settings */
-const dlg = $('#dlg');
-
-$('#open').onclick = () => dlg.showModal();
-$('#close').onclick = () => dlg.close();
+/* MARK: Refresh */
 $('#refresh').onclick = () => loadAll();
 
 function loadAll() {

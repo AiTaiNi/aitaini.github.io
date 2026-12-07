@@ -153,7 +153,7 @@ All of this happens in the Supabase dashboard. The site itself can only sign in 
 - **Offline**: everything works offline; changes upload when you're back.
 - **What syncs on the dashboard**: tasks/history/events (`daily-tasks-v1`) and the to-do list (`dash-todo`).
   An old `dash-cfg` row (the former MAL username setting) is no longer used and can be deleted. The exchange rate is shared by every page and device (`fx-rate`, from `/assets/fx.js`): fetched at most every 12 hours by whichever page needs it first.
-- **Backups**: the Export JSON button still works and is still a good idea now and then.
+- **Backups**: **Download everything** on the Settings page (personal/settings/) saves every synced key and table in one file; still a good idea now and then.
 
 ## Things to know about the free tier
 

@@ -9,7 +9,7 @@
      #countdowns                            events marked "show countdown" that are at most CD_DAYS away
      #evAll                                 every event, soonest first
    With #cal or #checks, the add form (event, birthday or renewal), the daily-task list and (unless the page has its own #evAll) all events are built here as popups (see "Popups").
-     #expJson ...                             backup import/export (dashboard settings)
+     #expJson ...                             backup import/export (Settings page)
    Birthdays and renewals (keys `birthdays` and `renewals`, added and edited in the popup) show on the calendar and in the countdowns too, but they're read from their own keys at render time and never stored as events (see "Linked dates").
    window.Tasks gives a read-only summary (today's progress, upcoming countdowns) for overview pages, plus syncEvents for pages that keep their own events on the calendar (personal/expenses: yearly payments) and syncTask/dropTask for pages that keep their own daily tasks (personal/learning/indonesian). */
 (function () {
