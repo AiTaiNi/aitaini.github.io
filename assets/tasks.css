@@ -1,4 +1,4 @@
-/* Daily tasks, calendar, events and countdowns (/assets/tasks.js), shared by personal/dashboard and personal/today. Load after base.css and app.css. */
+/* Daily tasks, calendar, events and countdowns (/assets/tasks.js), used by personal/today. Load after base.css and app.css. */
 
 /* MARK: Calendar */
 .nav {
@@ -458,7 +458,7 @@ label.t.done span {
 }
 
 /* MARK: Countdowns */
-/* As a section of the calendar card (dashboard), under the legend */
+/* As a section of the calendar card (Today), under the legend */
 .cdsec {
   margin-top: 14px;
   padding-top: 10px;

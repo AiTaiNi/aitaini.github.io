@@ -1,9 +1,9 @@
 # Private pages + sync: setup (Supabase)
 
-Personal pages (like `personal/dashboard/`) show a sign-in screen and sync their data across devices through
+Personal pages (like `personal/today/`) show a sign-in screen and sync their data across devices through
 [Supabase](https://supabase.com). The site stays on free GitHub Pages; Supabase's free tier holds the accounts and the data.
 
-This guide is the one-time setup, done with the dashboard. To make more private pages afterwards, see
+This guide is the one-time setup, done with the Today page. To make more private pages afterwards, see
 [private-pages.md](private-pages.md).
 
 How it fits together:
@@ -92,24 +92,24 @@ themselves.
    const SUPABASE_KEY = 'sb_publishable_...';
    ```
 
-Until these are filled in, the dashboard keeps working exactly as before (data stays on that device), and a
+Until these are filled in, the pages keep working exactly as before (data stays on that device), and a
 small pill in the corner says "Sync not set up".
 
 ### 6. Test locally and sign in for the first time
 
-1. Run `start-server.bat` and open <http://localhost:8000/personal/dashboard/>.
+1. Run `start-server.bat` and open <http://localhost:8000/personal/today/>.
 2. You should see **Private page** with an email and password form. Sign in with the user from step 4.
-3. The dashboard appears, and the pill at the bottom right goes **Syncing… → Synced** (green).
+3. The page appears, and the pill at the bottom right goes **Syncing… → Synced** (green).
 4. Your existing tasks, history, events and settings from this browser are uploaded on this first sign-in.
    Check **Table Editor → kv** in Supabase: you'll see rows for `daily-tasks-v1` and `dash-todo` (once the to-do list has an item).
 
-Do this first sign-in on the device that has your real dashboard data.
+Do this first sign-in on the device that has your real task data.
 
 ### 7. Deploy and sign in on your other devices
 
-1. Commit and push as usual (`sync.js`, the dashboard files, these docs).
-2. Open `https://tai.moe/personal/dashboard/` on each device and sign in.
-   - If that device has no dashboard data yet, it downloads yours.
+1. Commit and push as usual (`sync.js`, the page files, these docs).
+2. Open `https://tai.moe/personal/today/` on each device and sign in.
+   - If that device has no task data yet, it downloads yours.
    - If it already has its own data, the two are **combined** (tasks, checked-off days and events from both are
      kept). After that first time, the newest change always wins.
 
@@ -137,7 +137,7 @@ All of this happens in the Supabase dashboard. The site itself can only sign in 
   Each device is locked out within the hour, when its current login expires.
 - **Remove a user**: **Authentication → Users → ⋯ → Delete user**.
   ⚠ This also **deletes all of that user's synced data** (the table is set to clean up after deleted users).
-  Never do this to your own account unless you mean it. Export a JSON backup from the dashboard first.
+  Never do this to your own account unless you mean it. Download a backup from the Settings page first.
 - **Wrong password attempts** are rate-limited by Supabase, but a long, unique password is still your real
   protection.
 
@@ -151,13 +151,13 @@ All of this happens in the Supabase dashboard. The site itself can only sign in 
 - **Conflicts**: if the same thing was changed on two devices while one was offline, the most recent change wins
   for that whole key (e.g. the whole task list). Rare in practice, but worth knowing.
 - **Offline**: everything works offline; changes upload when you're back.
-- **What syncs on the dashboard**: tasks/history/events (`daily-tasks-v1`) and the to-do list (`dash-todo`).
+- **What syncs on Today**: tasks/history/events (`daily-tasks-v1`) and the to-do list (`dash-todo`).
   An old `dash-cfg` row (the former MAL username setting) is no longer used and can be deleted. The exchange rate is shared by every page and device (`fx-rate`, from `/assets/fx.js`): fetched at most every 12 hours by whichever page needs it first.
 - **Backups**: **Download everything** on the Settings page (personal/settings/) saves every synced key and table in one file; still a good idea now and then.
 
 ## Things to know about the free tier
 
-- **Inactive projects get paused** after about a week without any requests. Using the dashboard keeps it awake.
+- **Inactive projects get paused** after about a week without any requests. Using the private pages keeps it awake.
   If it does pause, the pill shows a sync error but the page still works from the local copy. Press
   **Restore** on the project in the Supabase dashboard; nothing is lost.
 - Limits (500 MB database, 50,000 monthly users, etc.) are far beyond what personal pages need.

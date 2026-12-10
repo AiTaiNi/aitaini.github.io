@@ -3,81 +3,15 @@
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>My dashboard</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/base.css">
-  <link rel="stylesheet" href="/assets/app.css">
-  <link rel="stylesheet" href="/assets/tasks.css">
-  <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-  <script src="/assets/sync.js"></script>
-  <script src="/assets/fx.js"></script>
+  <meta name="robots" content="noindex">
+  <title>Moved to Today</title>
+  <!-- The Dashboard and Today are now one page, /personal/today/. Kept so old links and home-screen shortcuts still work. -->
+  <script>location.replace('/personal/today/' + location.search + location.hash);</script>
+  <meta http-equiv="refresh" content="0; url=/personal/today/">
 </head>
 
 <body>
-  <main class="w3">
-    <header>
-      <div>
-        <h1 id="hello">Hello</h1>
-        <p id="date"></p>
-      </div>
-      <nav class="tools">
-        <a href="/personal/">All pages</a>
-        <a href="/personal/today/">Today</a>
-        <a href="/personal/statements/">Statements</a>
-        <button id="refresh">Refresh</button>
-        <a href="/personal/settings/">Settings</a>
-      </nav>
-    </header>
-
-    <div class="grid g3">
-      <section class="card">
-        <h2>Calendar</h2>
-        <div class="nav"><button id="prev" aria-label="Previous month">‹</button><b id="month"></b><span class="navr"><button id="goToday" title="Go to the current month and select today">Today</button><button id="next" aria-label="Next month">›</button></span></div>
-        <div class="cgrid" id="dows"></div>
-        <div class="cgrid" id="cal"></div>
-        <div class="clegend"><span>None done</span>
-          <div class="cbar"></div><span>All done</span>
-        </div>
-
-        <!-- Only shown while something with ⏱ (or a birthday or renewal) is coming up; /assets/tasks.js hides it otherwise -->
-        <div class="cdsec" id="cdBox" hidden>
-          <p class="sub">Countdowns</p>
-          <div id="countdowns"></div>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="thead"><b id="dayTitle"></b><span id="dayCount"></span></div>
-        <div id="evs"></div>
-        <div class="prog"><i id="prog"></i></div>
-        <div id="checks"></div>
-
-        <!-- The same card as Today's: the to-do list shares it but not the daily tasks' data (it isn't per day; /assets/todo.js) -->
-        <div class="tsub"><b>To do</b><span id="todoCount"></span></div>
-        <div id="todos"></div>
-        <form class="add" id="todoForm">
-          <input id="todoText" maxlength="200" autocomplete="off" placeholder="New item" aria-label="New item">
-          <button type="submit">Add</button>
-        </form>
-      </section>
-
-      <div class="stack join3">
-      <section class="card" aria-live="polite">
-        <h2>US dollar in Peruvian soles</h2>
-        <div id="fx">
-          <p class="note">Loading rate…</p>
-        </div>
-      </section>
-      </div>
-    </div>
-  </main>
-
-  <script src="script.js"></script>
-  <script src="/assets/tasks.js"></script>
-  <script src="/assets/todo.js"></script>
+  <p>Moved to <a href="/personal/today/">Today</a>.</p>
 </body>
 
 </html>

@@ -57,7 +57,7 @@ with what that comes to per month.
 
 ### On the Calendar
 
-Every yearly line is also a yearly event on the Calendar (and so on Today and the dashboard): "<name> payment", on
+Every yearly line is also a yearly event on the Calendar (and so on Today): "<name> payment", on
 the date of its last charge, with ⏱ on so it counts down two weeks ahead. The Expenses page keeps these events in step
 each time it's opened, after the first sync so an old copy on the device can't win:
 
@@ -100,8 +100,8 @@ The check is `/assets/statements-due.js` and reads only the `statements` table.
 
 ## Currency
 
-Totals are shown per currency and combined in soles at the site-wide exchange rate (`/assets/fx.js`, the same one the
-dashboard shows). It's fetched at most every 12 hours by whichever page needs it first and synced (`fx-rate`), so every
+Totals are shown per currency and combined in soles at the site-wide exchange rate (`/assets/fx.js`, the same one
+Today shows). It's fetched at most every 12 hours by whichever page needs it first and synced (`fx-rate`), so every
 page and device uses the same value. A note under the total says which rate was used (its date and source) whenever
 the total includes US$ amounts.
 

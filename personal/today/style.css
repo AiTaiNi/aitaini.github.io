@@ -1,7 +1,12 @@
-/* Today only. Theme, layout and the checklist styles come from /assets/base.css, app.css and tasks.css. */
+/* Today only. Theme, layout and the calendar/checklist styles come from /assets/base.css, app.css and tasks.css. */
+#date {
+    color: var(--sub);
+    margin: 4px 0 0
+}
 
+/* Statement reminder, at the top of the countdowns */
 .due {
-    margin: 0 0 10px;
+    margin: 6px 0 4px;
     padding: 8px 12px;
     border-radius: var(--radius);
     background: var(--warn-tint);
@@ -12,11 +17,12 @@
 #notes {
     display: block;
     width: 100%;
-    min-height: 50vh;
+    min-height: 260px;
     resize: vertical;
     line-height: 1.55
 }
 
+/* MARK: Exchange rate */
 .big {
     font-size: 1.7rem;
     font-weight: 700;
@@ -59,13 +65,23 @@
     margin-top: 2px
 }
 
+/* MARK: Layout
+   Cards keep their own height instead of stretching to the tallest in the row. On a phone (one column) the day and the
+   notes come first and the calendar after them; below three columns .join3 lets the notes and rate cards flow on their own. */
+.grid.g3 {
+    align-items: start
+}
+
 @media(max-width:720px) {
     .big {
         font-size: 1.5rem
     }
-}
 
-/* At three columns the cards keep their own height instead of stretching to the notes column */
-.grid.g3 {
-    align-items: start
+    #dayCard {
+        order: -2
+    }
+
+    #notesCard {
+        order: -1
+    }
 }

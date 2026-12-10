@@ -1,4 +1,4 @@
-/* To-do list, shared by personal/dashboard and personal/today. It sits in the daily tasks' card, under the checklist, but
+/* To-do list, used by personal/today. It sits in the daily tasks' card, under the checklist, but
    keeps its own data: one list that isn't per day, synced as dash-todo: [{ id, text, done }].
    Runs when the page has #todos (+ #todoForm #todoText #todoCount). Styles: /assets/tasks.css ("To do"). */
 (() => {

@@ -46,8 +46,8 @@ Practical tools and life admin that build on the pages already there, rather tha
 ## Done
 
 - [x] **Page hub**: index of all private pages with live status (today's progress, next countdown, latest statement, current expense cycle). [personal/](../personal/)
-- [x] **Today**: today's checklist, upcoming countdowns, and a general synced notepad. The notepad also covers the "quick notes / clipboard" idea (paste on one device, copy on another). [personal/today/](../personal/today/)
-- [x] **Dashboard**: month calendar coloured by task completion with a Today button, the selected day's checklist and events, countdowns (⏱ on an event, shown when at most 2 weeks away), exchange rate, to-do list. Events (one-time or recurring), birthdays and renewals (one + Add popup with a switch), daily tasks (with counters) and the list of everything open as popups from the calendar's title row; clicking a countdown opens it for editing. Today has the same buttons on its checklist. (Replaced the separate Calendar and Birthdays & renewals pages.) [personal/dashboard/](../personal/dashboard/)
+- [x] **Today**: today's checklist, upcoming countdowns, and a general synced notepad. The notepad also covers the "quick notes / clipboard" idea (paste on one device, copy on another). Now also has everything the Dashboard had (below), which forwards here. [personal/today/](../personal/today/)
+- [x] **Dashboard**: month calendar coloured by task completion with a Today button, the selected day's checklist and events, countdowns (⏱ on an event, shown when at most 2 weeks away), exchange rate, to-do list. Events (one-time or recurring), birthdays and renewals (one + Add popup with a switch), daily tasks (with counters) and the list of everything open as popups from the calendar's title row; clicking a countdown opens it for editing. (Replaced the separate Calendar and Birthdays & renewals pages.) Merged into Today: countdowns are a section of the calendar card shown only when something is coming up, and the to-do list shares the checklist's card. `/personal/dashboard/` forwards to [personal/today/](../personal/today/)
 - [x] **Bank statements**: BCP credit/debit PDFs parsed locally (`tools/parse-statements.py`), stored in Supabase, with a filterable viewer, categories and notes. Covers the import side of the "money in two currencies" idea. [personal/statements/](../personal/statements/), [statements.md](statements.md)
 - [x] **Expenses** (was "Subscriptions"): reads the saved statements and sorts spending into bills & utilities, subscriptions and transport (DiDi), detected automatically with per-line corrections synced across devices. Forecasts the current cycle: real amounts once a statement is imported, estimates before that (fixed amounts repeat, variable bills average the last 3). Yearly payments (Namecheap, Zoho) are due 12 months after their last charge and listed with the yearly total. Also a 12-month history and a searchable "everything else" list. [personal/expenses/](../personal/expenses/), [expenses.md](expenses.md)
 - [x] **Spending insights** (on the Expenses page): the month's real spending by category (groceries, food & delivery, games, transfers…) and top merchants, US$ share and biggest charge, each against the 3 months before. Categories from the Statements page take priority over the automatic ones.
@@ -57,7 +57,7 @@ Practical tools and life admin that build on the pages already there, rather tha
 - [x] **Subscription review**: subscriptions running a year or more with their total cost, "Still using" (asks again in 6 months) or "Cancelled" (stops the forecast). [expenses.md](expenses.md#subscription-review)
 - [x] **Yearly payments in the Calendar**: kept in step by the Expenses page as yearly events with a countdown. [expenses.md](expenses.md#on-the-calendar)
 - [x] **Import reminder**: on the hub, Today and Expenses when a statement should be out but isn't imported. `/assets/statements-due.js`, [expenses.md](expenses.md#import-reminder)
-- [x] **Install as an app**: `/personal/` installs from the hub (manifest, icons, network-first service worker), with shortcuts to Today, Dashboard, Expenses and more. [private-pages.md](private-pages.md#installed-app)
+- [x] **Install as an app**: `/personal/` installs from the hub (manifest, icons, network-first service worker), with shortcuts to Today, Expenses and more. [private-pages.md](private-pages.md#installed-app)
 - [x] **Birthdays & renewals** (in the calendar's + Add popup; was its own page): documents with an expiry date, how often they're renewed (Renewed, in the edit popup, moves the date on) and an optional earlier reminder; birthdays with an optional year for the age. Both show on the calendar and in every countdown list from 2 weeks before (`Tasks.REMIND_DAYS`), read from their own keys (`renewals`, `birthdays`) at render time, never stored as calendar events, so nothing is doubled. An expired renewal stays in the countdowns until renewed, unless set to lapse. [/assets/tasks.js](../assets/tasks.js)
 - [x] **Bookmarks / read later**: link board with tags, search, pinned tiles at the top (usable as a start page) and a Read later inbox. Links shared to the installed app on Android (`share_target` in the manifest), from an iOS Shortcut or from a bookmarklet land in Read later; a link already saved is moved up instead of added twice. Key `bookmarks`; live line on the hub. Now part of the Share page: [personal/share/](../personal/share/) (`/personal/bookmarks/` forwards there)
 - [x] **Private file drop**: drop, paste or pick files into a private Storage bucket (one folder per user), with previews, rename, download and delete through signed links. Files shared to the installed app on Android are uploaded here. Now part of the Share page: [personal/share/](../personal/share/) (`/personal/files/` forwards there), [file-drop.md](file-drop.md)
@@ -70,7 +70,7 @@ Practical tools and life admin that build on the pages already there, rather tha
 
 - [x] Sign-in and cross-device sync for private pages (Supabase). [sync-setup.md](sync-setup.md)
 - [x] Page template and guide. [template/](template/)
-- [x] Shared look with the main site: theme, hue and shapes in `/assets/base.css`, tool-page layout in `/assets/app.css` (sized like the main site at about 90%; three columns on wide screens for the Dashboard and Today), task/calendar feature in `/assets/tasks.js` + `tasks.css` (one shared data set).
+- [x] Shared look with the main site: theme, hue and shapes in `/assets/base.css`, tool-page layout in `/assets/app.css` (sized like the main site at about 90%; three columns on wide screens for Today), task/calendar feature in `/assets/tasks.js` + `tasks.css` (one shared data set).
 
 ## Not planned
 
@@ -150,7 +150,7 @@ Practical tools and life admin that build on the pages already there, rather tha
 ### Money
 
 - [-] **IOUs**: money lent to or borrowed from friends, with currency, date and a "settled" tick; the open total per person. Could live on the **People** page. *kv* *Set aside: a note or to-do item covers it.*
-- [-] **Currency converter**: soles, US$ and rupiah (and others) at the rate the Dashboard already fetches; a small "what's this in soles" box, handy for the Trip planner and US$ prices. *none*
+- [-] **Currency converter**: soles, US$ and rupiah (and others) at the rate Today already shows; a small "what's this in soles" box, handy for the Trip planner and US$ prices. *none*
 
 ### Tools & infrastructure
 

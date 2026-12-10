@@ -1,4 +1,4 @@
-/* Daily tasks, calendar events and countdowns, shared by personal/dashboard and personal/today (and the hub's summary).
+/* Daily tasks, calendar events and countdowns, used by personal/today (and the hub's summary).
    All of them use the same synced key, so they always show the same tasks, history and events.
    Each part only runs when the page has its elements:
      #cal (+ #dows #month #prev #next #goToday)   month calendar, coloured by how much of each day was done

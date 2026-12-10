@@ -1,7 +1,7 @@
 {
   "name": "Personal",
   "short_name": "Personal",
-  "description": "Private pages: today, dashboard, statements, expenses, links and files.",
+  "description": "Private pages: today, statements, expenses, links and files.",
   "id": "/personal/",
   "start_url": "/personal/",
   "scope": "/personal/",
@@ -16,7 +16,6 @@
   "shortcuts": [
     { "name": "Today", "url": "/personal/today/" },
     { "name": "Shopping", "url": "/personal/shopping/" },
-    { "name": "Dashboard", "url": "/personal/dashboard/" },
     { "name": "Expenses", "url": "/personal/expenses/" },
     { "name": "Indonesian review", "url": "/personal/learning/indonesian/review/" },
     { "name": "Share", "url": "/personal/share/" }

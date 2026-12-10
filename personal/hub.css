@@ -58,6 +58,11 @@ main {
     color: var(--link)
 }
 
+/* A second live line (Today: tasks, then the next countdown) sits right under the first */
+.tile em + em {
+    margin-top: 0
+}
+
 .tile em:empty {
     display: none
 }

@@ -1,4 +1,4 @@
-/* The US$ -> S/ exchange rate, the same on every page (dashboard, expenses) and device. Load after sync.js.
+/* The US$ -> S/ exchange rate, the same on every page (today, expenses) and device. Load after sync.js.
    Whichever page needs it first fetches it, at most once every 12 hours, and stores it in the synced key `fx-rate`:
    { rate, at (when it was fetched), date (the rate's own date), source }. Everyone else uses that copy, so the free rate services get a request or two a day.
 

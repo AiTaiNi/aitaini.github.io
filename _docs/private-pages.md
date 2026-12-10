@@ -1,9 +1,9 @@
 # Making a private page
 
-Any page can use the same sign-in and synced storage as the dashboard. This assumes the one-time setup in
+Any page can use the same sign-in and synced storage as Today. This assumes the one-time setup in
 [sync-setup.md](sync-setup.md) is done.
 
-**Quickest route:** copy [template/](template/) (a complete page with sign-in, sync and the dashboard's styling).
+**Quickest route:** copy [template/](template/) (a complete page with sign-in, sync and Today's styling).
 Its [README](template/README.md) has the steps. The rest of this file explains what the template does.
 
 ## Steps
@@ -68,7 +68,7 @@ browser's install icon; iPhone/iPad: Share → Add to Home Screen). It opens on 
 page under `/personal/` opens inside it, so a new page needs nothing extra.
 
 - [personal/manifest.webmanifest](../personal/manifest.webmanifest): name, colours, icons (`personal/icons/`), and
-  shortcuts to Today, Shopping, Dashboard, Expenses, Indonesian review and Share. A new page can get a shortcut there.
+  shortcuts to Today, Shopping, Expenses, Indonesian review and Share. A new page can get a shortcut there.
   It also has a `share_target`: on Android, the installed app shows up in the share sheet. Every share is posted to
   `/personal/share/`, which only the service worker answers (GitHub Pages can't take a POST):
   - **files** (screenshots, PDFs…) are kept in the `personal-share` cache and the Share page opens and uploads

@@ -1,5 +1,13 @@
-/* Today page: one general, synced notepad (not per day; it stays until edited). The checklist and countdowns next to it come from /assets/tasks.js (same data as the calendar and dashboard). */
+/* Today page (it was also the Dashboard, which now forwards here): greeting, one general synced notepad (not per day; it
+   stays until edited), the statement reminder and the exchange rate. The calendar, checklist and countdowns come from
+   /assets/tasks.js, the to-do list from /assets/todo.js. */
 (() => {
+    /* Greeting in the header */
+    const hour = new Date().getHours();
+
+    document.getElementById('hello').textContent = hour < 12 ? 'Good morning' : hour < 19 ? 'Good afternoon' : 'Good evening';
+    document.getElementById('date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
     const KEY = 'notepad';
     const box = document.getElementById('notes'), state = document.getElementById('notesState');
 
@@ -48,12 +56,12 @@
             p.querySelector('span').textContent = t;
             p.hidden = !t;
 
-            /* The card is hidden by tasks.js while nothing counts down; a due statement shows it anyway */
+            /* The countdowns section is hidden by tasks.js while nothing counts down; a due statement shows it anyway */
             if (t) document.getElementById('cdBox').hidden = false;
         }, 0);
     });
 
-    /* The site-wide rate from /assets/fx.js (fetched at most every 12 hours, synced), with a USD <-> PEN converter; the same widget as on the dashboard */
+    /* The site-wide rate from /assets/fx.js (fetched at most every 12 hours, synced), with a USD <-> PEN converter */
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
     function showFx(v) {
