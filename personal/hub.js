@@ -71,7 +71,7 @@
     Sync.on('shopping-list', renderShop);
     renderShop(Sync.get('shopping-list'));
 
-    /* Bookmarks: how many links are waiting in Read later (personal/bookmarks/) */
+    /* Share: how many links are waiting in Read later (personal/share/) */
     Sync.use(['bookmarks']);
 
     function renderBm(list) {

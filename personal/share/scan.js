@@ -1,5 +1,5 @@
 /* Scan to Files: photos of paper (the phone's camera, or any image) → corners dragged onto the paper's corners → straightened
-   pages → one PDF, uploaded through the Files page's own upload (window.Files.upload, from script.js).
+   pages → one PDF, uploaded through the Share page's own upload (window.Files.upload, from files.js).
    Everything happens in the browser; only the finished PDF is uploaded. The PDF is written here too (JPEG pages), so
    there's no library to load. */
 (() => {

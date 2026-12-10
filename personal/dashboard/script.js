@@ -2,12 +2,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-/* The to-do list syncs as dash-todo: [{ id, text, done }]. The exchange rate is site-wide (/assets/fx.js). */
-/* On a device's first sync, items from both copies are kept (matched by id, server copy wins). */
-Sync.use(['dash-todo'], {
-    merge: { 'dash-todo': (local, remote) => remote.concat(local.filter(l => !remote.some(r => r.id === l.id))) }
-});
-Sync.on('dash-todo', drawTodos);
+/* The to-do list is /assets/todo.js (shared with Today). The exchange rate is site-wide (/assets/fx.js). */
 
 /* MARK: Header */
 function header() {
@@ -44,59 +39,11 @@ async function loadFx() {
     showFx(await FX.get());
 }
 
-/* MARK: To do */
-const todos = () => Sync.get('dash-todo', []);
-
-function saveTodos(list) {
-    Sync.set('dash-todo', list);
-    drawTodos();
-}
-
-function drawTodos() {
-    const list = todos();
-
-    $('#todos').innerHTML = list.length ? list.map(t => `
-    <label class="t${t.done ? ' done' : ''}" data-id="${esc(t.id)}">
-      <input type="checkbox"${t.done ? ' checked' : ''}>
-      <span>${esc(t.text)}</span>
-      <button type="button" class="del" aria-label="Delete ${esc(t.text)}">Delete</button>
-    </label>`).join('') : '<p class="note">Nothing to do.</p>';
-}
-
-$('#todoForm').onsubmit = e => {
-    e.preventDefault();
-
-    const text = $('#todoText').value.trim();
-
-    if (!text) return;
-
-    saveTodos(todos().concat({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, done: false }));
-    $('#todoText').value = '';
-};
-
-$('#todos').onchange = e => {
-    const id = e.target.closest('[data-id]').dataset.id;
-
-    saveTodos(todos().map(t => t.id === id ? { ...t, done: e.target.checked } : t));
-};
-
-$('#todos').onclick = e => {
-    if (!e.target.classList.contains('del')) return;
-
-    /* Inside the label, so stop the click from also toggling the checkbox */
-    e.preventDefault();
-
-    const id = e.target.closest('[data-id]').dataset.id;
-
-    saveTodos(todos().filter(t => t.id !== id));
-};
-
 /* MARK: Refresh */
 $('#refresh').onclick = () => loadAll();
 
 function loadAll() {
     header();
     loadFx();
-    drawTodos();
 }
 loadAll();

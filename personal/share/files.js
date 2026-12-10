@@ -1,5 +1,8 @@
-/* Private file drop: files in a private Supabase Storage bucket, one folder per user (`<user id>/<name>`), which the bucket's rules let only that user read or change. One-time setup and limits: _docs/file-drop.md.
-   Nothing is kept in the browser: the list is read from Storage on each visit, and files are opened through signed links that stop working after an hour. Needs the network. */
+/*
+Share page, files half (links.js is the links half)
+A private file drop. Files are in a private Supabase Storage bucket, one folder per user (`<user id>/<name>`), which the bucket's rules let only that user read or change. One-time setup and limits: _docs/file-drop.md.
+Nothing is kept in the browser: the list is read from Storage on each visit, and files are opened through signed links that stop working after an hour. Needs the network.
+*/
 (() => {
     const BUCKET = 'files';
     const MAX = 50 * 1024 * 1024;   /* the bucket's limit; Supabase's free plan allows 50 MB per file */
@@ -7,7 +10,7 @@
     const THUMB_MAX = 4 * 1024 * 1024;   /* only smaller images get a preview, to keep the list light on mobile data */
     const db = Sync.db, $ = id => document.getElementById(id);
 
-    let files = [], links = {}, signedAt = 0, busy = false;
+    let files = [], links = {}, signedAt = 0, busy = false, listing = 0;
 
     function el(tag, props, kids) {
         const e = document.createElement(tag);
@@ -18,8 +21,9 @@
         return e;
     }
 
-    const say = t => $('msg').textContent = t;
-    const folder = () => Sync.user.id;
+    const say = t => $('fMsg').textContent = t;
+    let me = null;   /* the signed-in user, set from the session at the bottom */
+    const folder = () => me.id;
     const pathOf = name => folder() + '/' + name;
 
     function size(n) {
@@ -51,39 +55,53 @@
     const KIND = [[/^image\//, '▣'], [/pdf$/, '▤'], [/^video\//, '▶'], [/^audio\//, '♫'], [/zip|compressed|tar|7z|rar/, '▥'], [/text|json|csv|xml|document|sheet|presentation/, '≡']];
     const icon = t => (KIND.find(([re]) => re.test(t || '')) || [0, '◻'])[1] + '\uFE0E';
 
-    /* MARK: Listing */
+    /* MARK: Listing
+       Two round trips to Storage: the list, then one signed link per file. The list is drawn as soon as it arrives and the
+       links (names, Download, previews) are filled in when they're signed, rather than waiting for both. */
     async function refresh() {
+        const n = ++listing;
         const { data, error } = await db.storage.from(BUCKET).list(folder(), { limit: 1000, sortBy: { column: 'created_at', order: 'desc' } });
 
+        /* A newer refresh (after an upload or rename) has started: let it draw */
+        if (n !== listing) return;
+
         if (error) {
-            $('empty').hidden = false;
-            $('empty').textContent = /not found/i.test(error.message) ? 'The storage bucket isn’t set up yet: run the SQL in _docs/file-drop.md once.' : 'Couldn’t load the files: ' + error.message;
+            $('fEmpty').hidden = false;
+            $('fEmpty').textContent = /not found/i.test(error.message) ? 'The storage bucket isn’t set up yet: run the SQL in _docs/file-drop.md once.' : 'Couldn’t load the files: ' + error.message;
 
             return;
         }
 
         /* Folder entries and Supabase's placeholder have no id */
         files = data.filter(f => f.id && f.name !== '.emptyFolderPlaceholder');
-        links = {};
 
-        if (files.length) {
-            const signed = await db.storage.from(BUCKET).createSignedUrls(files.map(f => pathOf(f.name)), LINK_TTL);
+        /* Links signed earlier are still good for a while, so known files keep theirs while the new ones are made */
+        if (Date.now() - signedAt > (LINK_TTL - 300) * 1000) links = {};
 
-            (signed.data || []).forEach(s => { if (s.signedUrl) links[s.path.slice(folder().length + 1)] = s.signedUrl; });
-        }
-
-        signedAt = Date.now();
         render();
+
+        if (!files.length) return;
+
+        const signed = await db.storage.from(BUCKET).createSignedUrls(files.map(f => pathOf(f.name)), LINK_TTL);
+
+        if (n !== listing) return;
+
+        links = {};
+        (signed.data || []).forEach(s => { if (s.signedUrl) links[s.path.slice(folder().length + 1)] = s.signedUrl; });
+        signedAt = Date.now();
+
+        /* Not while a name is being edited: the rename redraws when it's done */
+        if (!$('fList').querySelector('input')) render();
     }
 
     function render() {
         const q = $('q').value.trim().toLowerCase(), shown = files.filter(f => f.name.toLowerCase().includes(q));
         const total = files.reduce((s, f) => s + ((f.metadata || {}).size || 0), 0);
 
-        $('count').textContent = files.length ? files.length + ' · ' + size(total) + ' of 1 GB' : '';
-        $('empty').hidden = shown.length > 0;
-        $('empty').textContent = files.length ? 'No files match.' : 'No files yet.';
-        $('list').replaceChildren(...shown.map(row));
+        $('fCount').textContent = files.length ? files.length + ' · ' + size(total) + ' of 1 GB' : '';
+        $('fEmpty').hidden = shown.length > 0;
+        $('fEmpty').textContent = files.length ? 'No files match.' : 'No files yet.';
+        $('fList').replaceChildren(...shown.map(row));
     }
 
     function row(f) {
@@ -96,7 +114,11 @@
 
         const name = url ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: f.name, className: 'name' }) : el('span', { textContent: f.name, className: 'name' });
 
-        const dl = el('a', { textContent: 'Download', className: 'btnlike', href: url ? url + '&download=' + encodeURIComponent(f.name) : '#' });
+        /* No href (greyed out) until the link is signed */
+        const dl = el('a', { textContent: 'Download', className: 'btnlike' });
+
+        if (url) dl.href = url + '&download=' + encodeURIComponent(f.name);
+
         const sh = el('button', { type: 'button', textContent: 'Share', onclick: () => openShare(f) });
         const rn = el('button', { type: 'button', textContent: 'Rename', onclick: () => rename(f, li) });
         const rm = el('button', { type: 'button', textContent: 'Delete', className: 'rm', onclick: () => del(f, rm) });
@@ -261,7 +283,7 @@
 
         const done = list.map(() => false);
 
-        if (!db || !Sync.user) return say('Sign in first.'), done;
+        if (!db || !me) return say('Sign in first.'), done;
 
         if (busy) return say('Wait for the current upload to finish.'), done;
 
@@ -394,19 +416,24 @@
 
     /* Signed links stop working after an hour: get fresh ones when coming back to a page left open */
     document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && Sync.user && Date.now() - signedAt > (LINK_TTL - 300) * 1000) refresh();
+        if (!document.hidden && me && Date.now() - signedAt > (LINK_TTL - 300) * 1000) refresh();
     });
 
     if (!db) {
-        $('empty').textContent = 'Supabase isn’t set up, so there’s nowhere to keep files.';
+        $('fEmpty').textContent = 'Supabase isn’t set up, so there’s nowhere to keep files.';
 
         return;
     }
 
     let started = false;
 
+    /* The user comes from this session, not Sync.user: Supabase can report the session here before sync.js has set Sync.user */
     db.auth.onAuthStateChange((_, session) => {
-        if (!session || started) return;
+        if (!session) return;
+
+        me = session.user;
+
+        if (started) return;
 
         started = true;
         setTimeout(async () => {

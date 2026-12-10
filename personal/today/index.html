@@ -33,11 +33,21 @@
       <div class="stack split3">
         <section class="card">
           <div class="thead"><b id="dayTitle"></b><span id="dayCount"></span></div>
+          <div id="evs"></div>
           <div class="prog"><i id="prog"></i></div>
           <div id="checks"></div>
+
+          <!-- The same card as the dashboard's: the to-do list shares it but not the daily tasks' data (it isn't per day; /assets/todo.js) -->
+          <div class="tsub"><b>To do</b><span id="todoCount"></span></div>
+          <div id="todos"></div>
+          <form class="add" id="todoForm">
+            <input id="todoText" maxlength="200" autocomplete="off" placeholder="New item" aria-label="New item">
+            <button type="submit">Add</button>
+          </form>
         </section>
 
-        <section class="card">
+        <!-- Hidden while nothing counts down and no statement is due (/assets/tasks.js, script.js) -->
+        <section class="card" id="cdBox" hidden>
           <h2>Countdowns</h2>
           <p class="due" id="stmtDue" hidden><span></span> · <a href="/personal/statements/">Import</a></p>
           <div id="countdowns"></div>
@@ -63,6 +73,7 @@
 
   <script src="/assets/statements-due.js"></script>
   <script src="/assets/tasks.js"></script>
+  <script src="/assets/todo.js"></script>
   <script src="script.js"></script>
 </body>
 

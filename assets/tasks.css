@@ -149,6 +149,37 @@ label.t.done span {
   text-decoration: line-through
 }
 
+/* MARK: To do
+   In the daily tasks' card, under the checklist (/assets/todo.js). Rows reuse label.t above. */
+.tsub {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: var(--border);
+  color: var(--title)
+}
+
+.tsub span {
+  color: var(--sub);
+  font-size: .9rem
+}
+
+#todoForm {
+  margin-top: 6px
+}
+
+#todos span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere
+}
+
+#todos .del {
+  padding: 2px 8px
+}
+
 /* Counter tasks: - 2/3 + */
 .ctr {
   margin-left: auto;
@@ -427,6 +458,18 @@ label.t.done span {
 }
 
 /* MARK: Countdowns */
+/* As a section of the calendar card (dashboard), under the legend */
+.cdsec {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: var(--border)
+}
+
+/* Hidden by tasks.js while nothing counts down (a section here, the whole card on Today) */
+#cdBox[hidden] {
+  display: none
+}
+
 .cd {
   display: grid;
   grid-template-columns: 5.5em 1fr auto;

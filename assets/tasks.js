@@ -6,7 +6,7 @@
      #evs                                   events on the selected day
      #evAdd (+ #evName #evDate #evRep #evIcon #icons #evCd #evTitle #evCancel)   add/edit event form
      #newTask #newMax #addBtn #manage       add/remove daily tasks
-     #countdowns                            events marked "show countdown" that are at most CD_DAYS away
+     #countdowns (+ #cdBox)                 events marked "show countdown" that are at most CD_DAYS away; #cdBox, around them, is hidden while there are none
      #evAll                                 every event, soonest first
    With #cal or #checks, the add form (event, birthday or renewal), the daily-task list and (unless the page has its own #evAll) all events are built here as popups (see "Popups").
      #expJson ...                             backup import/export (Settings page)
@@ -564,12 +564,18 @@
     }
 
     function renderCountdowns() {
-        var box = $('countdowns');
+        var box = $('countdowns'), wrap = $('cdBox');
         box.innerHTML = '';
 
         var list = countdownList();
 
+        /* With a #cdBox around them, the countdowns are hidden completely while nothing is coming up, unless the box shows a
+           notice of its own (a .due line, e.g. Today's statement reminder) */
+        if (wrap) wrap.hidden = !list.length && !wrap.querySelector('.due:not([hidden])');
+
         if (!list.length) {
+            if (wrap) return;
+
             var p = document.createElement('p');
             p.className = 'note';
             p.textContent = 'Nothing in the next ' + CD_DAYS + ' days. Turn on ⏱ for an event to count down to it.';

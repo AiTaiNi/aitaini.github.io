@@ -1,6 +1,7 @@
-/* Bookmarks / read later: a private link board. One synced key:
+/* Share page, links half (files.js is the files half; both filter on the one search box #q): a private link board. One synced key:
      bookmarks  [{ id, url, title, tags: [], note, added: 'YYYY-MM-DD', later: true = in Read later, pin: true = pinned to the top }], newest first
-   Links shared to the installed app (share_target in personal/manifest.webmanifest), the iOS Shortcut and the bookmarklet all open this page with ?url=&title=&text=, which saves the link to Read later. A link that's already saved is moved to the top instead of being added twice. */
+   Links shared to the installed app (share_target in personal/manifest.webmanifest), the iOS Shortcut and the bookmarklet all open this page with ?url=&title=&text=, which saves the link to Read later. A link that's already saved is moved to the top instead of being added twice.
+   The old address /personal/bookmarks/ forwards here with its query, so existing Shortcuts and bookmarklets keep working. */
 (() => {
     const KEY = 'bookmarks';
     const $ = id => document.getElementById(id);
@@ -246,6 +247,21 @@
     }
 
     $('q').addEventListener('input', render);
+
+    /* Pasting a link while not typing in a field puts it in the form (pasted files are files.js's) */
+    document.addEventListener('paste', e => {
+        if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) || (e.clipboardData.files || []).length) return;
+
+        const url = cleanUrl(e.clipboardData.getData('text'));
+
+        if (!url) return;
+
+        e.preventDefault();
+        if (editing) stopEdit();
+        $('url').value = url;
+        $('msg').textContent = '';
+        $('title').focus();
+    });
 
     /* MARK: Shared links
        Android puts the link in `url` or, more often, inside `text` with the page title in `title`. */

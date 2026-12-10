@@ -1,4 +1,4 @@
-/* Files only. Theme and shared layout come from /assets/base.css and /assets/app.css. */
+/* Share page only (links and files). Theme and shared layout come from /assets/base.css and /assets/app.css. */
 main {
     max-width: 860px
 }
@@ -13,12 +13,54 @@ main > * + * {
     font-size: .85rem
 }
 
-/* MARK: Drop box */
+.msg:empty {
+    display: none
+}
+
+/* MARK: Link form */
+.form {
+    display: grid;
+    gap: 8px
+}
+
+.form .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px
+}
+
+.form .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px
+}
+
+.form .foot .btns {
+    margin-left: auto
+}
+
+label.chk {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .9rem;
+    cursor: pointer
+}
+
+@media (max-width: 520px) {
+    .form .row {
+        grid-template-columns: minmax(0, 1fr)
+    }
+}
+
+/* MARK: Drop box (under the link form, in the same card) */
 .drop {
     display: grid;
     gap: 4px;
     place-items: center;
-    padding: 28px 16px;
+    margin-top: 14px;
+    padding: 20px 16px;
     border: 2px dashed var(--tint-hi);
     border-radius: var(--radius-card);
     text-align: center;
@@ -41,14 +83,123 @@ main > * + * {
     font-size: .88rem
 }
 
-.msg:empty {
+/* MARK: Pinned tiles */
+.pins {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px
+}
+
+.pins[hidden] {
     display: none
 }
 
-/* MARK: List */
+.pin {
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px;
+    border: var(--border);
+    color: var(--text);
+    text-decoration: none;
+    transition: background .15s, border-color .15s
+}
+
+.pin:hover {
+    border-color: var(--tint-hi);
+    background: color-mix(in srgb, var(--card) 85%, var(--tint))
+}
+
+.pin b {
+    color: var(--title);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.pin span {
+    color: var(--sub);
+    font-size: .8rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+/* MARK: Lists */
+/* One search box for Read later, Files and All links */
 #q {
+    display: block;
     width: 100%;
     box-sizing: border-box
+}
+
+.tagbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px
+}
+
+.tagbar:not(:empty) {
+    margin-top: 8px
+}
+
+.tagbar button {
+    padding: .2rem .6rem;
+    border-radius: var(--radius-chip);
+    font-size: .85rem
+}
+
+.tagbar button span {
+    color: var(--sub);
+    font-size: .78rem
+}
+
+.tagbar button[aria-pressed=true] span {
+    color: inherit;
+    opacity: .75
+}
+
+.links {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0
+}
+
+.links li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 0;
+    border-top: var(--border)
+}
+
+.links li:first-child {
+    border-top: 0
+}
+
+.links .main {
+    flex: 1;
+    min-width: 0;
+    display: grid
+}
+
+.links .name {
+    overflow-wrap: anywhere;
+    font-weight: 500
+}
+
+.links em,
+.links small {
+    font-style: normal;
+    color: var(--sub);
+    overflow-wrap: anywhere
+}
+
+.links em {
+    font-size: .8rem
+}
+
+.links small {
+    font-size: .85rem
 }
 
 .files {
@@ -139,6 +290,26 @@ main > * + * {
     background: var(--tint-hi)
 }
 
+/* Download before its link is signed */
+.btnlike:not([href]) {
+    opacity: .5;
+    pointer-events: none
+}
+
+.acts button.ok {
+    background: var(--pos-tint);
+    color: var(--pos)
+}
+
+.acts button.star {
+    background: transparent;
+    color: var(--sub)
+}
+
+.acts button.star.on {
+    color: var(--accent)
+}
+
 .acts button.rm {
     background: transparent;
     color: var(--sub)
@@ -159,6 +330,30 @@ main > * + * {
         width: 100%;
         justify-content: flex-end
     }
+}
+
+/* MARK: How to save from elsewhere */
+.how {
+    margin: 10px 0 0;
+    padding-left: 1.2em;
+    color: var(--sub);
+    font-size: .9rem
+}
+
+.how li + li {
+    margin-top: 6px
+}
+
+.how code {
+    overflow-wrap: anywhere
+}
+
+.bml {
+    display: inline-block;
+    padding: .1rem .6rem;
+    border-radius: var(--radius-chip);
+    background: var(--tint);
+    cursor: grab
 }
 
 /* MARK: Popups (share, scan) */

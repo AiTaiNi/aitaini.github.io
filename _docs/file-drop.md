@@ -1,6 +1,6 @@
-# Files page (`personal/files/`)
+# Files on the Share page (`personal/share/`)
 
-A private file drop for scans, receipts and documents. Files go to a **private Supabase Storage bucket**, not the
+The Files part of the Share page (which also holds bookmarks): a private file drop for scans, receipts and documents. Files go to a **private Supabase Storage bucket**, not the
 `kv` table, so they don't count against key sizes and aren't copied into the browser. Assumes
 [sync-setup.md](sync-setup.md) is done.
 
@@ -34,7 +34,7 @@ jsDelivr, loaded only when the popup first opens.
 
 ## Scanning paper
 
-**Scan** in the header opens the scanner ([personal/files/scan.js](../personal/files/scan.js)). On a phone it opens
+**Scan** in the header opens the scanner ([personal/share/scan.js](../personal/share/scan.js)). On a phone it opens
 the camera; on a computer it asks for image files.
 
 1. Each photo opens with four corners already placed on the paper (it looks for the bright area that stands out

@@ -68,12 +68,12 @@ browser's install icon; iPhone/iPad: Share → Add to Home Screen). It opens on 
 page under `/personal/` opens inside it, so a new page needs nothing extra.
 
 - [personal/manifest.webmanifest](../personal/manifest.webmanifest): name, colours, icons (`personal/icons/`), and
-  shortcuts to Today, Shopping, Dashboard, Expenses, Indonesian review and Bookmarks. A new page can get a shortcut there.
+  shortcuts to Today, Shopping, Dashboard, Expenses, Indonesian review and Share. A new page can get a shortcut there.
   It also has a `share_target`: on Android, the installed app shows up in the share sheet. Every share is posted to
   `/personal/share/`, which only the service worker answers (GitHub Pages can't take a POST):
-  - **files** (screenshots, PDFs…) are kept in the `personal-share` cache and the Files page opens and uploads
+  - **files** (screenshots, PDFs…) are kept in the `personal-share` cache and the Share page opens and uploads
     them, see [file-drop.md](file-drop.md#shared-from-other-apps);
-  - **a link or text** goes on to `/personal/bookmarks/?title=&text=&url=`, which saves it to Read later.
+  - **a link or text** goes on to `/personal/share/?title=&text=&url=`, which saves it to Read later.
 
   There can only be one share target per app; Android picks up a manifest change within about a day (or on
   reinstall). iOS has no share targets for web apps.
@@ -84,4 +84,4 @@ page under `/personal/` opens inside it, so a new page needs nothing extra.
   Supabase API calls never go through the cache, so private data stays in Sync's local copy and the database.
 - Offline, pages open with Sync's local copy and upload changes when back online. Pages that read tables
   (Statements, Expenses) need the network.
-- If a change to `sw.js` itself doesn't seem to apply, bump `CACHE` (`personal-v2`) so old caches are dropped.
+- If a change to `sw.js` itself doesn't seem to apply, bump `CACHE` (`personal-v4`) so old caches are dropped.

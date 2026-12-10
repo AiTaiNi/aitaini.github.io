@@ -41,6 +41,12 @@
         <div class="clegend"><span>None done</span>
           <div class="cbar"></div><span>All done</span>
         </div>
+
+        <!-- Only shown while something with ⏱ (or a birthday or renewal) is coming up; /assets/tasks.js hides it otherwise -->
+        <div class="cdsec" id="cdBox" hidden>
+          <p class="sub">Countdowns</p>
+          <div id="countdowns"></div>
+        </div>
       </section>
 
       <section class="card">
@@ -48,28 +54,22 @@
         <div id="evs"></div>
         <div class="prog"><i id="prog"></i></div>
         <div id="checks"></div>
+
+        <!-- The same card as Today's: the to-do list shares it but not the daily tasks' data (it isn't per day; /assets/todo.js) -->
+        <div class="tsub"><b>To do</b><span id="todoCount"></span></div>
+        <div id="todos"></div>
+        <form class="add" id="todoForm">
+          <input id="todoText" maxlength="200" autocomplete="off" placeholder="New item" aria-label="New item">
+          <button type="submit">Add</button>
+        </form>
       </section>
 
       <div class="stack join3">
-      <section class="card">
-        <h2>Countdowns</h2>
-        <div id="countdowns"></div>
-      </section>
-
       <section class="card" aria-live="polite">
         <h2>US dollar in Peruvian soles</h2>
         <div id="fx">
           <p class="note">Loading rate…</p>
         </div>
-      </section>
-
-      <section class="card">
-        <h2>To do</h2>
-        <form class="add" id="todoForm">
-          <input id="todoText" maxlength="200" autocomplete="off" placeholder="New item" aria-label="New item">
-          <button type="submit">Add</button>
-        </form>
-        <div id="todos"></div>
       </section>
       </div>
     </div>
@@ -77,6 +77,7 @@
 
   <script src="script.js"></script>
   <script src="/assets/tasks.js"></script>
+  <script src="/assets/todo.js"></script>
 </body>
 
 </html>

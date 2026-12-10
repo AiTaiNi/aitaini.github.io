@@ -47,6 +47,9 @@
 
             p.querySelector('span').textContent = t;
             p.hidden = !t;
+
+            /* The card is hidden by tasks.js while nothing counts down; a due statement shows it anyway */
+            if (t) document.getElementById('cdBox').hidden = false;
         }, 0);
     });
 
