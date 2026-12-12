@@ -295,15 +295,19 @@
         });
     }
 
-    /* MARK: Saving from elsewhere */
+    /* MARK: Saving from elsewhere
+       Fills in the iOS Shortcut address and the bookmarklet when the page has them (an optional "how to" section) */
     const here = location.origin + location.pathname;
 
-    $('shortcutUrl').textContent = here + '?url=';
-    $('bookmarklet').href = 'javascript:void(window.open(' + JSON.stringify(here + '?url=').replace(/"/g, "'") + '+encodeURIComponent(location.href)+\'&title=\'+encodeURIComponent(document.title)))';
-    $('bookmarklet').onclick = e => {
-        e.preventDefault();
-        $('msg').textContent = 'Drag that link to the bookmarks bar rather than clicking it here.';
-    };
+    if ($('shortcutUrl')) $('shortcutUrl').textContent = here + '?url=';
+
+    if ($('bookmarklet')) {
+        $('bookmarklet').href = 'javascript:void(window.open(' + JSON.stringify(here + '?url=').replace(/"/g, "'") + '+encodeURIComponent(location.href)+\'&title=\'+encodeURIComponent(document.title)))';
+        $('bookmarklet').onclick = e => {
+            e.preventDefault();
+            $('msg').textContent = 'Drag that link to the bookmarks bar rather than clicking it here.';
+        };
+    }
 
     render();
     fromShare();
