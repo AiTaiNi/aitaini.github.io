@@ -7,7 +7,8 @@
   <title>Moved to Today</title>
   <!-- The Dashboard and Today are now one page, /personal/today/. Kept so old links and home-screen shortcuts still work. -->
   <script>location.replace('/personal/today/' + location.search + location.hash);</script>
-  <meta http-equiv="refresh" content="0; url=/personal/today/">
+  <!-- Only without JavaScript: a refresh here would replace the redirect above and lose its query -->
+  <noscript><meta http-equiv="refresh" content="0; url=/personal/today/"></noscript>
 </head>
 
 <body>
